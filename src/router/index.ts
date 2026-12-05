@@ -1,75 +1,42 @@
-import {
-  type RouteRecordRaw,
-  createRouter,
-  createWebHashHistory,
-} from "vue-router";
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from "vue-router";
 
-import Home from "../pages/Home.vue";
-
-import Test from "../pages/Test.vue";
-
-import Exception from "@/pages/error/Exception.vue";
-import LayoutAdmin from "@/layout/admin/LayoutAdmin.vue";
+import Home from "@/pages/Home.vue";
+import { appRoute } from "./routes/app";
+import { adminLoginRoute } from "./routes/adminLogin";
+import { adminRoute } from "./routes/admin";
 import { useRouteGuardHook } from "./guard";
 
-// 自动导入modules文件夹下所有ts文件
-// @ts-ignore
-const modules = import.meta.glob("./../pages/**/route.ts", { eager: true });
+import "./types";
 
-// 路由暂存
-const routeModuleList: Array<RouteRecordRaw> = [];
-
-Object.keys(modules).forEach((key: string) => {
-  // @ts-ignore
-  const mod = modules[key].default || {};
-  const modList = Array.isArray(mod) ? [...mod] : [mod];
-  routeModuleList.push(...modList);
-});
-
-export const asyncRouterList: Array<RouteRecordRaw> = [...routeModuleList];
-
-// 存放固定的路由
-const defaultRouterList: Array<RouteRecordRaw> = [
-  {
-    path: "/",
-    name: "Root",
-    redirect: "/home",
-  },
+/**
+ * 路由分三层：
+ *   1. 公开区（/home、/app/:id）        —— 默认公开
+ *   2. 登录页（/admin/login）           —— 挂在后台前缀下，显式 requiresAuth: false
+ *   3. 后台区（/admin/**）              —— meta.requiresAuth
+ *
+ * 判断依据是 meta，不是路径白名单：新增公开页不需要改守卫。
+ */
+export const routes: RouteRecordRaw[] = [
+  { path: "/", redirect: "/home" },
   {
     path: "/home",
     name: "Home",
     component: Home,
+    meta: { title: "Today is the day." },
   },
-  {
-    path: "/test",
-    component: Test,
-  },
-  {
-    path: "/exception",
-    component: LayoutAdmin,
-    children: [
-      {
-        path: ":pathMatch(.*)*",
-        name: "Exception",
-        component: Exception,
-      },
-    ],
-  },
-  {
-    path: "/:pathMatch(.*)*",
-    redirect: "/exception/404",
-  },
+  appRoute,
+  // 登录页要排在 /admin 之前：它虽然带 /admin 前缀，但应当是独立记录
+  adminLoginRoute,
+  adminRoute,
+  // 公开区未知路径：回首页（后台的未知路径由 admin 内部那条 catch-all 先接住）
+  { path: "/:pathMatch(.*)*", redirect: "/home" },
 ];
 
-export const allRoutes = [...asyncRouterList, ...defaultRouterList];
-
-// keep it simple for now.
 export const router = createRouter({
-  // 4. Provide the history implementation to use. We are using the hash history for simplicity here.
   history: createWebHashHistory(),
-  routes: allRoutes, // short for `routes: routes`
-  strict: true,
-  sensitive: true,
+  routes,
 });
 
 useRouteGuardHook(router);
+
+export default router;

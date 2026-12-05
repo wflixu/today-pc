@@ -2,20 +2,7 @@
   <router-view></router-view>
 </template>
 <script lang="ts" setup>
-import {  onMounted } from "vue";
-import { useRoute } from "vue-router";
-import { useMainStore } from "./stores";
-
-
-
-let store = useMainStore();
-const route = useRoute();
-console.log(route.path);
-
-onMounted(() => {
-  document.title = store.title;
-});
-
+// document.title 交给 router/guard.ts 的 afterEach，按路由 meta.title 设置
 </script>
 
 <style>
