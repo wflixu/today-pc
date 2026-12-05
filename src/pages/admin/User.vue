@@ -4,16 +4,20 @@
     <div class="searchbox">
       <div class="left"></div>
       <div class="right">
-        <a-button type="primary" @click="onAddUser">新增</a-button>
         <a-button type="primary" @click="onFresh">刷新</a-button>
       </div>
     </div>
-    <a-table :dataSource="dataSource" :columns="columns">
+    <a-table :dataSource="dataSource" :columns="columns" row-key="id">
       <template #action="{ record }">
         <div class="table_actions">
-          <a-button type="link" size="small" @click="onDeteleRecord(record)">查看</a-button>
-          <a-button type="link" size="small" @click="onDeteleRecord(record)">编辑</a-button>
-          <a-button type="link" size="small" @click="onDeteleRecord(record)">删除</a-button>
+          <a-popconfirm
+            title="确定删除这个用户？"
+            ok-text="删除"
+            cancel-text="取消"
+            @confirm="onDeleteRecord(record)"
+          >
+            <a-button type="link" size="small" danger>删除</a-button>
+          </a-popconfirm>
         </div>
       </template>
     </a-table>
@@ -21,84 +25,58 @@
 </template>
 
 <script lang="ts">
-import { ref, defineComponent, reactive, onMounted } from "vue";
+import { defineComponent, onMounted, ref } from "vue";
+import { message } from "ant-design-vue";
+import { curl, type IRes } from "@/common/http";
 
-
-import { useRouter } from "vue-router";
-import http, { type IRes } from "../../common/http";
+interface IUserRow {
+  id: number;
+  name: string | null;
+  phone: string | null;
+  created?: string;
+}
 
 export default defineComponent({
   name: "User",
-  props: {},
-  setup: () => {
-    const router = useRouter();
-    let dataSource = ref([]);
+  setup() {
+    const dataSource = ref<IUserRow[]>([]);
 
     const getData = () => {
-      http
-        .get("/api/user")
-        .subscribe((res) => {
-          console.log(res);
-          let { code, data, msg } = res as unknown as IRes;
-          if (code) {
-            console.log(msg);
-          }
-          dataSource.value = data.list;
-          console.log(dataSource);
-        })
-
+      curl.get<IRes<IUserRow[]>>("/user").subscribe({
+        next: (res) => {
+          // 后端 GET /user 直接返回数组，被统一格式包成 { code, msg, data }
+          dataSource.value = Array.isArray(res.data) ? res.data : [];
+        },
+        error: () => message.error("加载用户列表失败"),
+      });
     };
 
-    onMounted(() => {
-      getData();
-    });
+    onMounted(getData);
 
-    const onFresh = () => {
-      getData();
-    };
+    const onFresh = () => getData();
 
-    const onDeteleRecord = (record: any) => {
-      console.log(record);
-
-      http
-        .delete("/api/user", {
-          params: {
-            id: record._id,
-          }
-        }
-        )
-        .subscribe((res) => { });
-    };
-
-    const onAddUser = () => {
-      router.push("/sign");
+    const onDeleteRecord = (record: IUserRow) => {
+      curl.delete<IRes<unknown>>(`/user/${record.id}`).subscribe({
+        next: () => {
+          message.success("已删除");
+          getData();
+        },
+        error: () => message.error("删除失败"),
+      });
     };
 
     return {
       dataSource,
-      onDeteleRecord,
-      onAddUser,
       onFresh,
-
+      onDeleteRecord,
       columns: [
-        {
-          title: "姓名",
-          dataIndex: "username",
-          key: "username",
-        },
-        {
-          title: "电话",
-          dataIndex: "mobile",
-          key: "mobile",
-        },
-        {
-          title: "角色",
-          dataIndex: "role",
-          key: "role",
-        },
+        { title: "ID", dataIndex: "id", key: "id", width: 80 },
+        { title: "姓名", dataIndex: "name", key: "name" },
+        { title: "电话", dataIndex: "phone", key: "phone" },
         {
           title: "操作",
           dataIndex: "action",
+          key: "action",
           slots: { customRender: "action" },
         },
       ],
@@ -106,6 +84,7 @@ export default defineComponent({
   },
 });
 </script>
+
 <style scoped lang="less">
 .table_actions {
   display: flex;

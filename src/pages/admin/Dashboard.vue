@@ -5,27 +5,18 @@
 
     <div>
       <a-button type="primary" @click="onTest">test</a-button>
-      <a-button @click="onLogout"> 登出</a-button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { curl } from '@/common/http';
-import  { useAuthStore } from '@/stores/auth';
+import { curl } from "@/common/http";
 
-const authStore = useAuthStore();
-const onLogout = () =>{
-    authStore.cleanToken()
-}
 const onTest = () => {
-  curl.get('/expend/', { params: { kind: 3 } }).subscribe(res => {
-    console.log(res)
-  },
-    error => {
-      console.log(error)
-    }
-  )
+  curl.get("/expend/", { params: { kind: 3 } }).subscribe({
+    next: (res) => console.log(res),
+    error: (err) => console.log(err),
+  });
 };
 </script>
 
