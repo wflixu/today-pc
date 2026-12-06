@@ -16,7 +16,7 @@
       <a-table :dataSource="uploadedFileList" :columns="columns">
         <template #action="{ record }">
           <div class="table-actions">
-            <a :href="url(record.id)" target="_blank">下载</a>
+            <a-button size="small" @click="onDownload(record)">下载</a-button>
             <a-button size="small" @click="onClickDetele(record)">删除</a-button>
           </div>
 
@@ -120,8 +120,30 @@ export default defineComponent({
           }
         });
     };
-    const url = (id: string): string => {
-      return `${apiHost}/chunk/down/?id=${id}`;
+    /**
+     * 下载走带 token 的 XHR 再存成 Blob。
+     * 原来的写法是 <a href>，普通跳转带不了 Authorization 头，
+     * 而 /chunk/down 现在要求登录，所以必须换成请求式下载。
+     */
+    const onDownload = async (record: Attach) => {
+      try {
+        const blob = await lastValueFrom(
+          curl.get<Blob>("/chunk/down", {
+            params: { id: record.id },
+            responseType: "blob",
+          } as any)
+        );
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = record.filename || `chunk-${record.id}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      } catch {
+        message.error("下载失败");
+      }
     };
 
     const onCheck = async () => {
@@ -136,7 +158,7 @@ export default defineComponent({
       uploadedFileList,
       columns,
       onClickDetele,
-      url,
+      onDownload,
       uploadUrl,
       headers: {
         Authorization: window.localStorage.getItem('token') ?? '',

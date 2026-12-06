@@ -4,3 +4,5 @@ dist
 dist/
 *.local
 yarn.lock
+# 设计稿临时目录（可随时删除）
+.mockup/

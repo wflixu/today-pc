@@ -61,7 +61,7 @@ export default defineComponent({
     };
 
     const onAddUser = () => {
-      router.push('/sign');
+      router.push('/passport/sign');
     };
 
     return {

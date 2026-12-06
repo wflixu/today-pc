@@ -22,9 +22,6 @@
             </div>
           </div>
           <a-button type="primary" class="w-full" size="large" @click="onClickSubmit">登录</a-button>
-          <div class="mt-3 more">
-            <a-button @click="onGotoSign" type="link">注册</a-button>
-          </div>
         </div>
       </div>
     </form>
@@ -33,12 +30,13 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref, type UnwrapRef } from "vue";
-import { useRouter } from "vue-router";
+import { reactive, type UnwrapRef } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { safeRedirect } from "@/router/guard";
 import ikon from "@/assets/imgs/login-ikon.png?url";
 import { useAuthStore } from "@/stores/auth";
-import http, { type IRes } from "./../../common/http";
-import { curl } from "@/common/http";
+import { message } from "ant-design-vue";
+import { curl, type IRes } from "@/common/http";
 interface FormState {
   username: string;
   password: string;
@@ -49,36 +47,41 @@ const formState: UnwrapRef<FormState> = reactive({
   password: "",
 });
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
-const onGotoSign = () => {
-  router.push({ name: "Sign" });
-};
 
 const onClickSubmit = () => {
-  console.log(formState);
-  let { username, password } = formState;
-  if (username && password) {
-    curl
-      .post<IRes<any>>("/passport/login", { username, password })
-      .subscribe((res) => {
+  const { username, password } = formState;
+  if (!username || !password) {
+    message.warning("请输入用户名和密码");
+    return;
+  }
+  curl
+    .post<IRes<any>>("/passport/login", { username, password })
+    .subscribe({
+      next: (res) => {
         const { code, data } = res;
-        console.log(data, code, res)
         if (code == 200) {
           const { user, token } = data;
           authStore.setUser(user);
           authStore.setToken(token);
-          const backRoute = window.localStorage.getItem("back-route");
-          router.push({ path: backRoute ?? "/home" });
+          router.replace(safeRedirect(route.query.redirect));
+        } else {
+          message.error(res.msg || "登录失败");
         }
-      })
-  }
+      },
+      error: (err: any) => {
+        const body = err?.error;
+        message.error(body?.msg || body?.message || "用户名或密码不正确");
+      },
+    });
 };
 </script>
 
 <style scoped lang="less">
 .login {
   height: 100vh;
-  background-image: url(./../../assets/imgs/bg-login.png);
+  background-image: url("../../../assets/imgs/bg-login.png");
   display: flex;
   align-items: center;
   justify-content: center;

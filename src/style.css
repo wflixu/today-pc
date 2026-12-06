@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* 这里原本有三条 @tailwind 指令，但项目并没有接 tailwind/windicss 插件，
+   它们会原样输出成非法 CSS（构建时也会报警告）。已移除。 */
 
 html,
 body {
@@ -13,9 +12,10 @@ body {
   padding: 20px;
 }
 
-ml-2 {
+/* 原来是元素选择器 ml-2 / mb-2，少了点号，从未生效过 */
+.ml-2 {
   margin-left: 8px;
 }
-mb-2 {
+.mb-2 {
   margin-bottom: 8px;
 }

@@ -1,22 +1,8 @@
 <template>
   <router-view></router-view>
 </template>
-<script lang="ts">
-import { defineComponent, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
-import { useMainStore } from "./stores";
-
-export default defineComponent({
-  setup() {
-    let store = useMainStore();
-    const route = useRoute();
-    console.log(route.path);
-    onMounted(() => {
-      document.title = store.title;
-    });
-    return {};
-  },
-});
+<script lang="ts" setup>
+// document.title 交给 router/guard.ts 的 afterEach，按路由 meta.title 设置
 </script>
 
 <style>

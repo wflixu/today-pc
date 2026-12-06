@@ -1,20 +1,10 @@
 <template>
-  <footer
-    id="b_footer"
-    class="b_footer"
-    role="contentinfo"
-    aria-label="页脚"
-    data-bm="26"
-  >
+  <footer class="b_footer" role="contentinfo" aria-label="页脚">
     <ul>
-     
       <li class="b_footerItems_icp">
-        <a
-          id="sb_ICPFilingText"
-          href="https://beian.miit.gov.cn"
-          h="ID=SERP,5041.1"
-          >陕ICP备2021006128号-1</a
-        >
+        <a href="https://beian.miit.gov.cn" rel="noopener" target="_blank">
+          陕ICP备2021006128号-1
+        </a>
       </li>
     </ul>
   </footer>
@@ -24,6 +14,7 @@
 import { defineComponent } from "vue";
 
 export default defineComponent({
+  name: "SiteFooter",
   setup() {
     return {};
   },
@@ -31,18 +22,29 @@ export default defineComponent({
 </script>
 
 <style scoped lang="less">
+/* 随页面流走，不再 fixed —— 固定在底部会盖住长页面的内容 */
 .b_footer {
- 
-  position: fixed;
-  bottom: 0;
-  width: 100vw;
-  background-color: rgba(200,200,200, 0.7);
+  padding: 28px 0 16px;
+
   ul {
     display: flex;
-    height: 28px;
     align-items: center;
     justify-content: center;
-    margin-bottom: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #a8ada7;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: #7d837d;
   }
 }
 </style>

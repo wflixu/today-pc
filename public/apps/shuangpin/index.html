@@ -1,0 +1,1874 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b100e" id="themeColor">
+<title>鹤鸣 · 小鹤双拼练习</title>
+<script>
+(function () {
+  var theme = 'light';
+  try {
+    var saved = localStorage.getItem('heming.theme.v1');
+    if (saved === 'light' || saved === 'dark') theme = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<style>
+  :root{
+    --ink:#0b100e;
+    --ink-2:#111814;
+    --ink-3:#18211c;
+    --bone:#ece4d4;
+    --bone-dim:#c9c2b3;
+    --muted:#7f8d84;
+    --muted-2:#5e6b63;
+    --jade:#a3c8b5;
+    --jade-deep:#6d917e;
+    --cinnabar:#dd5d3c;
+    --cinnabar-hi:#ef7958;
+    --cinnabar-deep:#9e3925;
+    --gold:#c9a46b;
+    --line:rgba(236,228,212,.12);
+    --line-soft:rgba(236,228,212,.065);
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    --mono:"SFMono-Regular","SF Mono","Menlo","Consolas",monospace;
+    --latin:"Bodoni 72","Didot","Baskerville","Times New Roman",serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{background:var(--ink)}
+  body{
+    margin:0;min-height:100vh;overflow-x:hidden;
+    background:var(--ink);color:var(--bone);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible{outline:1px solid var(--cinnabar);outline-offset:3px}
+  kbd{font-family:var(--mono);font-weight:400}
+  ::selection{background:var(--cinnabar);color:#160b07}
+
+  /* ---------- atmosphere ---------- */
+  .atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .moon{
+    position:absolute;width:min(48vw,660px);aspect-ratio:1;border-radius:50%;
+    right:-7vw;top:-21vw;
+    background:
+      radial-gradient(circle at 38% 38%,rgba(221,93,60,.19),rgba(157,57,35,.07) 45%,transparent 68%);
+    border:1px solid rgba(221,93,60,.13);
+    box-shadow:inset 0 0 90px rgba(221,93,60,.055),0 0 140px rgba(221,93,60,.035);
+  }
+  .moon::before{
+    content:"";position:absolute;inset:9%;border-radius:50%;
+    border:1px solid rgba(236,228,212,.035);
+  }
+  .haze{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(1100px 680px at 16% 4%,rgba(74,108,90,.15),transparent 64%),
+      radial-gradient(900px 620px at 88% 22%,rgba(132,52,32,.10),transparent 68%),
+      radial-gradient(1000px 800px at 50% 100%,rgba(8,12,10,.8),transparent 70%),
+      linear-gradient(180deg,rgba(11,16,14,.1) 0%,rgba(11,16,14,.15) 55%,rgba(11,16,14,.88) 100%);
+  }
+  .watermark{
+    position:absolute;right:-1.5vw;bottom:-15vh;
+    font-family:var(--serif);font-size:52vh;line-height:1;
+    color:transparent;-webkit-text-stroke:1px rgba(236,228,212,.045);
+    user-select:none;
+  }
+  .side-poem{
+    position:absolute;right:2.1vw;top:27vh;
+    writing-mode:vertical-rl;letter-spacing:.34em;
+    font-family:var(--serif);font-size:12px;color:rgba(236,228,212,.25);
+  }
+  .grain{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+
+  .app{
+    position:relative;z-index:2;
+    max-width:1520px;margin:0 auto;padding:0 46px;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(210px,1fr);
+    align-items:center;gap:24px;padding:22px 0 18px;
+    border-bottom:1px solid var(--line);
+    animation:riseIn .9s var(--ease) both;
+  }
+  .brand{display:flex;align-items:center;gap:15px;min-width:0}
+  .seal{
+    position:relative;flex:0 0 auto;width:46px;height:46px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--cinnabar-hi),var(--cinnabar) 48%,var(--cinnabar-deep));
+    color:#1b0d08;font-family:var(--serif);font-size:26px;font-weight:700;
+    transform:rotate(-3deg);
+    box-shadow:inset 0 0 0 1px rgba(255,226,205,.28),0 7px 20px rgba(0,0,0,.34);
+  }
+  .seal::before{content:"";position:absolute;inset:4px;border:1px solid rgba(27,13,8,.34)}
+  .seal::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.13) 49%,transparent 58%)}
+  .brand-type{min-width:0}
+  .brand-type h1{
+    margin:0;font-family:var(--serif);font-size:29px;font-weight:600;
+    line-height:1;letter-spacing:.19em;color:var(--bone);
+  }
+  .brand-type p{
+    margin:8px 0 0;font-size:9px;letter-spacing:.24em;color:var(--muted);
+    white-space:nowrap;
+  }
+
+  .hud{
+    display:flex;align-items:center;gap:clamp(12px,1.7vw,24px);
+    padding:9px clamp(14px,1.9vw,25px);
+    border:1px solid var(--line);background:rgba(12,18,15,.42);
+    backdrop-filter:blur(5px);
+  }
+  .hud-cell{display:flex;flex-direction:column;gap:4px;min-width:52px}
+  .hud-value{
+    font-family:var(--latin);font-size:25px;line-height:1;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .hud-value i{font-family:var(--sans);font-style:normal;font-size:11px;color:var(--muted);margin-left:2px}
+  .hud-value.hud-time{font-size:20px;letter-spacing:.04em}
+  .hud-label{font-size:8px;letter-spacing:.2em;color:var(--muted);white-space:nowrap}
+  .hud-divider{width:1px;height:27px;background:var(--line);flex:0 0 auto}
+
+  .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px}
+  .ghost-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:9px 10px;color:var(--muted);font-size:10px;letter-spacing:.13em;
+    border:1px solid transparent;transition:color .2s,border-color .2s,background .2s,opacity .2s;
+    white-space:nowrap;
+  }
+  .ghost-btn svg{width:15px;height:15px;flex:0 0 auto}
+  .ghost-btn:hover{color:var(--bone);border-color:var(--line);background:rgba(236,228,212,.035)}
+  .ghost-btn[aria-pressed="false"]{opacity:.55}
+  .ghost-btn[aria-pressed="false"] svg{opacity:.55}
+  .ghost-btn--restart{color:var(--bone-dim)}
+  .ghost-btn--restart:hover{color:var(--cinnabar-hi)}
+  .theme-icon{width:15px;height:15px;flex:0 0 auto}
+  .theme-icon--moon{display:none}
+  [data-theme="light"] .theme-icon--sun{display:none}
+  [data-theme="light"] .theme-icon--moon{display:block}
+
+  /* ---------- layout ---------- */
+  .workspace{
+    flex:1;display:grid;grid-template-columns:234px minmax(0,1fr);
+    padding:26px 0 18px;
+  }
+  .rail{
+    display:flex;flex-direction:column;min-width:0;
+    padding-right:27px;border-right:1px solid var(--line);
+    animation:riseIn 1s .06s var(--ease) both;
+  }
+  .rail-heading{
+    display:flex;align-items:center;gap:12px;
+    font-size:9px;letter-spacing:.24em;color:var(--muted);
+  }
+  .rail-heading .rule{height:1px;flex:1;background:var(--line)}
+  .mode-nav{display:flex;flex-direction:column;margin-top:14px}
+  .mode{
+    position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) 15px;
+    align-items:center;gap:10px;width:100%;padding:14px 2px 14px 14px;
+    border-left:1px solid var(--line);text-align:left;
+    transition:background .25s,color .25s;
+  }
+  .mode::before{
+    content:"";position:absolute;left:-1px;top:50%;width:2px;height:0;
+    background:var(--cinnabar);transform:translateY(-50%);
+    transition:height .35s var(--ease);
+  }
+  .mode:hover{background:linear-gradient(90deg,rgba(236,228,212,.033),transparent 80%)}
+  .mode.active::before{height:58%}
+  .mode-index{
+    font-family:var(--serif);font-size:14px;color:var(--muted-2);
+    transition:color .25s;
+  }
+  .mode-copy{min-width:0}
+  .mode-copy b{
+    display:block;font-family:var(--serif);font-size:17px;font-weight:500;
+    letter-spacing:.08em;color:var(--bone-dim);transition:color .25s;
+  }
+  .mode-copy small{
+    display:block;margin-top:5px;font-size:8px;letter-spacing:.16em;
+    color:var(--muted-2);white-space:nowrap;
+  }
+  .mode-arrow{
+    font-family:var(--latin);font-size:15px;color:var(--cinnabar);
+    opacity:0;transform:translateX(-5px);transition:opacity .25s,transform .25s;
+  }
+  .mode.active .mode-index{color:var(--cinnabar)}
+  .mode.active .mode-copy b{color:var(--bone)}
+  .mode.active .mode-arrow{opacity:1;transform:none}
+
+  .daily{
+    margin-top:31px;padding-top:19px;border-top:1px solid var(--line);
+  }
+  .daily-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .daily-top>span{font-size:9px;letter-spacing:.18em;color:var(--muted)}
+  .daily-top b{font-family:var(--latin);font-size:15px;font-weight:400;letter-spacing:.03em;color:var(--bone-dim)}
+  .daily-top b i{font-family:var(--sans);font-style:normal;font-size:8px;color:var(--muted);letter-spacing:.1em}
+  .daily-track{height:2px;margin-top:11px;background:rgba(236,228,212,.075);overflow:hidden}
+  .daily-track span{
+    display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cinnabar-deep),var(--cinnabar-hi));
+    transition:width .65s var(--ease);
+  }
+  .daily p{margin:11px 0 0;font-size:10px;line-height:1.8;letter-spacing:.06em;color:var(--muted-2)}
+  .rail-quote{margin-top:auto;padding-top:34px}
+  .quote-mark{font-family:var(--latin);font-size:30px;line-height:.6;color:var(--cinnabar);opacity:.8}
+  .rail-quote p{
+    margin:8px 0 0;font-family:var(--serif);font-size:14px;line-height:2;
+    letter-spacing:.12em;color:var(--muted);
+  }
+  .rail-quote cite{
+    display:block;margin-top:10px;font-style:normal;font-size:8px;
+    letter-spacing:.17em;color:var(--muted-2);
+  }
+
+  /* ---------- stage ---------- */
+  .stage{
+    min-width:0;padding-left:35px;display:flex;flex-direction:column;
+    animation:riseIn 1.05s .11s var(--ease) both;
+  }
+  .stage-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;
+    font-size:9px;letter-spacing:.23em;color:var(--jade);
+  }
+  .eyebrow-sep{color:var(--muted-2);letter-spacing:0}
+  .stage-title h2{
+    margin:9px 0 0;font-family:var(--serif);font-size:clamp(23px,2.15vw,31px);
+    font-weight:500;line-height:1.15;letter-spacing:.13em;color:var(--bone);
+  }
+  .stage-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .tool-btn{
+    display:inline-flex;align-items:center;gap:9px;padding:9px 12px;
+    border:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.12em;
+    transition:border-color .2s,color .2s,background .2s,transform .2s;
+  }
+  .tool-btn svg{width:13px;height:13px}
+  .tool-btn:hover{color:var(--bone);border-color:rgba(236,228,212,.24);background:rgba(236,228,212,.035)}
+  .tool-btn--accent{color:var(--cinnabar-hi);border-color:rgba(221,93,60,.32)}
+  .tool-btn--accent b{font-family:var(--latin);font-weight:400;font-size:14px;letter-spacing:.02em}
+  .tool-btn--accent:hover{color:#190c08;background:var(--cinnabar);border-color:var(--cinnabar)}
+  .stage.is-challenge .tool-btn--accent{color:var(--bone);border-color:rgba(236,228,212,.24)}
+
+  .progress-block{margin-top:20px}
+  .progress-copy{display:flex;justify-content:space-between;gap:16px;font-size:9px;letter-spacing:.15em;color:var(--muted)}
+  .progress-copy span:last-child{font-family:var(--latin);font-size:11px;letter-spacing:.05em;color:var(--bone-dim)}
+  .progress-track{height:2px;margin-top:9px;background:rgba(236,228,212,.08);overflow:hidden}
+  .progress-track span{
+    display:block;width:0;height:100%;
+    background:linear-gradient(90deg,var(--cinnabar-deep),var(--cinnabar) 55%,var(--cinnabar-hi));
+    box-shadow:0 0 12px rgba(221,93,60,.25);
+    transition:width .4s var(--ease);
+  }
+
+  /* ---------- practice ---------- */
+  .practice{
+    position:relative;margin-top:15px;padding:22px 30px 23px;
+    min-height:316px;
+    border:1px solid var(--line);
+    background:
+      radial-gradient(550px 300px at 27% 48%,rgba(74,105,88,.095),transparent 72%),
+      radial-gradient(460px 260px at 78% 42%,rgba(133,54,34,.055),transparent 75%),
+      linear-gradient(160deg,rgba(24,33,28,.58),rgba(10,15,12,.36));
+    box-shadow:inset 0 1px 0 rgba(236,228,212,.035),0 26px 70px rgba(0,0,0,.12);
+    transition:border-color .3s,box-shadow .3s;
+    overflow:hidden;
+  }
+  .practice::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(236,228,212,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(236,228,212,.016) 1px,transparent 1px);
+    background-size:100% 42px,42px 100%;
+    mask-image:linear-gradient(180deg,transparent,rgba(0,0,0,.6) 40%,transparent 100%);
+    opacity:.55;
+  }
+  .practice-corners{position:absolute;inset:8px;pointer-events:none}
+  .practice-corners i{position:absolute;width:13px;height:13px;border-color:rgba(201,164,107,.48);border-style:solid;transition:border-color .3s}
+  .practice-corners i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}
+  .practice-corners i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
+  .practice-corners i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}
+  .practice-corners i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+  .stage.is-error .practice{border-color:rgba(221,93,60,.55);box-shadow:inset 0 0 70px rgba(221,93,60,.075),0 26px 70px rgba(0,0,0,.12)}
+  .stage.is-error .practice-corners i{border-color:var(--cinnabar)}
+  .stage.is-error .practice::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(221,93,60,.06),transparent);
+    animation:errorSweep .4s var(--ease);
+  }
+
+  .context-wrap{position:relative;z-index:1;min-height:48px;display:flex;align-items:center;gap:15px}
+  .context-label{
+    flex:0 0 auto;font-size:8px;letter-spacing:.19em;color:var(--muted-2);
+    padding-right:13px;border-right:1px solid var(--line-soft);white-space:nowrap;
+  }
+  .context{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:1px;
+    font-family:var(--serif);font-size:20px;line-height:1.7;letter-spacing:.08em;
+    color:var(--muted-2);transition:opacity .2s;
+  }
+  .context.is-long{font-size:16px;line-height:1.8;max-height:58px;overflow:hidden}
+  .context-wrap.is-empty .context{opacity:0}
+  .ctx-char{position:relative;transition:color .2s,transform .2s}
+  .ctx-char.is-done{color:rgba(163,200,181,.46)}
+  .ctx-char.is-current{color:var(--bone);transform:translateY(-1px)}
+  .ctx-char.is-current::after{
+    content:"";position:absolute;left:1px;right:1px;bottom:-1px;height:1px;
+    background:var(--cinnabar);box-shadow:0 0 6px rgba(221,93,60,.65);
+  }
+  .ctx-punct{color:var(--muted-2);font-size:.8em;margin:0 2px}
+
+  .focus-grid{
+    position:relative;z-index:1;flex:1;display:grid;grid-template-columns:minmax(260px,1.05fr) minmax(300px,.95fr);
+    align-items:center;gap:30px;padding-top:3px;
+  }
+  .glyph-block{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;
+    padding-left:clamp(4px,3vw,36px);
+  }
+  .glyph-block::before{
+    content:"";position:absolute;left:clamp(134px,15vw,238px);top:49%;
+    width:clamp(180px,19vw,272px);aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:1px solid rgba(236,228,212,.07);
+    background:radial-gradient(circle,rgba(236,228,212,.028),transparent 67%);
+  }
+  .pinyin{
+    position:relative;z-index:1;font-family:var(--latin);font-style:italic;
+    font-size:clamp(15px,1.7vw,21px);letter-spacing:.11em;color:var(--jade);
+    min-height:1.4em;text-shadow:0 0 26px rgba(163,200,181,.16);
+  }
+  .hanzi{
+    position:relative;z-index:1;margin-top:3px;
+    font-family:var(--serif);font-size:clamp(104px,11.7vw,166px);
+    font-weight:600;line-height:.96;color:var(--bone);
+    text-shadow:0 14px 54px rgba(0,0,0,.5),0 0 80px rgba(236,228,212,.035);
+  }
+  .glyph-rule{display:flex;align-items:center;gap:8px;width:clamp(130px,14vw,190px);margin-top:14px}
+  .glyph-rule span{height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+  .glyph-rule span:first-child{background:linear-gradient(90deg,transparent,var(--line))}
+  .glyph-rule i{font-style:normal;color:var(--cinnabar);font-size:9px;line-height:1}
+
+  .decode-block{
+    position:relative;min-width:0;border-left:1px solid var(--line);
+    padding-left:clamp(17px,2.1vw,28px);
+  }
+  .decode-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .decode-top span:first-child{font-family:var(--serif);font-size:12px;letter-spacing:.22em;color:var(--bone-dim)}
+  .decode-top span:last-child{font-size:8px;letter-spacing:.15em;color:var(--muted-2);white-space:nowrap}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .slot{
+    position:relative;min-height:92px;padding:11px 13px 12px;
+    border:1px solid var(--line);background:rgba(5,9,7,.2);
+    transition:border-color .25s,background .25s,transform .25s;
+    overflow:hidden;
+  }
+  .slot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .slot-index{font-family:var(--latin);font-size:9px;color:var(--muted-2);letter-spacing:.08em}
+  .slot-label{font-size:8px;letter-spacing:.16em;color:var(--muted)}
+  .slot-body{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px}
+  .slot-val{
+    font-family:var(--serif);font-size:30px;line-height:1;font-weight:500;
+    color:var(--bone-dim);letter-spacing:.03em;white-space:nowrap;
+    transition:color .2s;
+  }
+  .slot-key{
+    flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;
+    border:1px solid var(--line);background:rgba(236,228,212,.035);
+    font-family:var(--mono);font-size:12px;color:var(--jade);
+    transition:background .2s,color .2s,border-color .2s,transform .15s;
+  }
+  .slot.is-current{border-color:rgba(221,93,60,.58);background:rgba(221,93,60,.045)}
+  .slot.is-current .slot-key{border-color:var(--cinnabar);color:var(--cinnabar-hi);box-shadow:0 0 18px rgba(221,93,60,.12)}
+  .slot.is-filled{border-color:rgba(163,200,181,.38);background:rgba(163,200,181,.04)}
+  .slot.is-filled .slot-val{color:var(--jade)}
+  .slot.is-filled .slot-key{color:var(--jade);border-color:rgba(163,200,181,.45);background:rgba(163,200,181,.09)}
+  .slot.is-filled .slot-key::after{content:"";position:absolute;width:0;height:0}
+  .slot-glow{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--cinnabar);opacity:0;transition:opacity .2s}
+  .slot.is-current .slot-glow{opacity:.8}
+  .stage.is-error .slot.is-current{border-color:var(--cinnabar);background:rgba(221,93,60,.09);animation:slotShake .34s}
+  .hint-line{
+    display:flex;align-items:center;gap:8px;margin-top:14px;min-height:20px;
+    font-size:14.5px;line-height:1.5;letter-spacing:.03em;color:var(--bone-dim);
+    transition:color .2s;
+  }
+  .hint-dot{width:4px;height:4px;border-radius:50%;background:var(--jade);flex:0 0 auto;box-shadow:0 0 7px rgba(163,200,181,.5)}
+  .hint-line kbd{
+    display:inline-grid;place-items:center;min-width:20px;height:19px;padding:0 5px;margin:0 1px;
+    border:1px solid rgba(221,93,60,.38);background:rgba(221,93,60,.07);
+    font-size:11px;color:var(--cinnabar-hi);vertical-align:1px;
+  }
+  .hint-final{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--jade);letter-spacing:.02em}
+  .hint-line.is-error .hint-final{color:var(--cinnabar-hi)}
+  .hint-line.is-error{color:var(--cinnabar-hi)}
+  .hint-line.is-error .hint-dot{background:var(--cinnabar);box-shadow:0 0 8px rgba(221,93,60,.8)}
+  .mini-rule{margin-top:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;color:var(--muted-2);transition:opacity .2s}
+  .mini-rule.is-hidden{opacity:0}
+
+  /* ---------- keyboard ---------- */
+  .keyboard-panel{margin-top:18px;border-top:1px solid var(--line);padding-top:13px}
+  .keyboard-top{display:flex;align-items:center;gap:16px;justify-content:space-between}
+  .keyboard-title{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:11px;letter-spacing:.19em;color:var(--bone-dim)}
+  .kb-seal{
+    display:grid;place-items:center;width:19px;height:19px;background:rgba(221,93,60,.12);
+    border:1px solid rgba(221,93,60,.35);color:var(--cinnabar-hi);
+    font-size:10px;line-height:1;
+  }
+  .keyboard-legend{display:flex;align-items:center;gap:15px;font-size:8px;letter-spacing:.11em;color:var(--muted-2)}
+  .keyboard-legend span{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:4px;height:4px;border-radius:50%;display:inline-block}
+  .legend-dot--special{background:var(--jade)}
+  .legend-dot--final{background:var(--cinnabar)}
+  .keyboard-state{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+  .keyboard{display:flex;flex-direction:column;gap:clamp(4px,.55vw,7px);margin-top:10px}
+  .keyboard-row{display:flex;gap:clamp(4px,.55vw,7px);justify-content:center}
+  .keyboard-row--2{padding:0 4.6%}
+  .keyboard-row--3{padding:0 9.2%}
+  .key{
+    position:relative;flex:1 1 0;min-width:0;aspect-ratio:1.3/1;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    padding:clamp(4px,.4vw,6px) clamp(6px,.62vw,9px);
+    border:1px solid rgba(236,228,212,.13);border-bottom-color:rgba(0,0,0,.55);
+    border-radius:6px;
+    background:linear-gradient(180deg,rgba(35,46,39,.94),rgba(17,24,20,.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 3px 0 #070b09,0 5px 12px rgba(0,0,0,.2);
+    color:var(--bone);text-align:left;overflow:hidden;
+    transition:transform .13s var(--ease),background .2s,border-color .2s,box-shadow .2s,color .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .keyboard.is-entering .key{
+    animation:keyIn .6s var(--ease) both;
+    animation-delay:calc(.18s + var(--i) * .012s);
+  }
+  .key:hover{border-color:rgba(236,228,212,.25);background:linear-gradient(180deg,rgba(43,56,47,.96),rgba(20,28,23,.98))}
+  .key-letter{
+    font-family:var(--mono);font-size:clamp(11px,.85vw,14px);line-height:1;
+    font-weight:500;letter-spacing:.04em;color:rgba(236,228,212,.72);
+    text-shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  .key-special{
+    position:absolute;top:clamp(5px,.55vw,8px);right:clamp(6px,.62vw,9px);
+    font-family:var(--mono);font-size:clamp(9px,.72vw,11px);line-height:1;color:#d6efdf;
+    font-weight:500;letter-spacing:.02em;text-shadow:0 1px 1px rgba(0,0,0,.35);
+  }
+  .key-final{
+    display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+    margin-top:2px;font-family:var(--serif);line-height:1;
+    color:#f8f1e3;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  .key-final b{
+    font-family:var(--serif);font-size:clamp(28px,2.4vw,40px);line-height:.9;
+    font-weight:600;letter-spacing:0;color:inherit;
+  }
+  .key-final i{
+    font-style:normal;font-size:clamp(13px,.98vw,16px);line-height:1;
+    color:rgba(244,236,220,.8);letter-spacing:0;
+  }
+  .key.has-bump::after{
+    content:"";position:absolute;left:50%;bottom:6px;width:10px;height:1px;
+    transform:translateX(-50%);background:rgba(201,164,107,.5);
+  }
+  .key.is-done{
+    border-color:rgba(163,200,181,.45);
+    background:linear-gradient(180deg,rgba(48,77,64,.92),rgba(25,43,35,.98));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 0 #07100b,0 0 18px rgba(105,160,133,.08);
+  }
+  .key.is-done .key-final{color:#d7eee1}
+  .key.is-target{
+    color:#fff6e9;border-color:rgba(255,224,204,.56);
+    background:linear-gradient(180deg,#d75a3b,#b43c23 54%,#7d2516);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #5e1c11,0 0 30px rgba(221,93,60,.32);
+    transform:translateY(-2px);
+  }
+  .key.is-target .key-letter,.key.is-target .key-final,.key.is-target .key-special{color:#fff8ed;text-shadow:0 1px 2px rgba(0,0,0,.36)}
+  .key.is-target .key-final i{color:rgba(255,248,237,.7)}
+  .key.is-hit{animation:keyHit .2s var(--ease)}
+  .key.is-wrong{
+    border-color:rgba(255,150,125,.7);
+    background:linear-gradient(180deg,#6e2519,#3f120d);
+    box-shadow:0 0 20px rgba(221,93,60,.22);
+    animation:keyWrong .3s var(--ease);
+  }
+  .key.is-wrong .key-letter,.key.is-wrong .key-final,.key.is-wrong .key-special{color:#ffd8ca}
+
+  /* ---------- footer ---------- */
+  .site-footer{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:11px 0 16px;border-top:1px solid var(--line);
+    font-size:8px;letter-spacing:.15em;color:var(--muted-2);
+    animation:riseIn 1.1s .2s var(--ease) both;
+  }
+  .footer-mid{color:var(--muted);letter-spacing:.2em}
+
+  /* ---------- result ---------- */
+  .result{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;opacity:0;transition:opacity .35s var(--ease)}
+  .result[hidden]{display:none}
+  .result.open{opacity:1}
+  .result-backdrop{position:absolute;inset:0;background:rgba(4,7,5,.72);backdrop-filter:blur(9px) saturate(.8)}
+  .result-card{
+    position:relative;width:min(620px,100%);padding:39px 43px 35px;
+    border:1px solid rgba(236,228,212,.17);
+    background:
+      radial-gradient(440px 260px at 18% 0%,rgba(74,105,88,.13),transparent 65%),
+      linear-gradient(155deg,#151e18,#0c120f 72%);
+    box-shadow:0 38px 120px rgba(0,0,0,.55),inset 0 1px 0 rgba(236,228,212,.06);
+    transform:translateY(18px) scale(.985);transition:transform .6s var(--ease);
+  }
+  .result.open .result-card{transform:none}
+  .result-card::before{content:"";position:absolute;inset:9px;border:1px solid rgba(236,228,212,.055);pointer-events:none}
+  .result-close{
+    position:absolute;right:14px;top:12px;z-index:2;width:30px;height:30px;
+    display:grid;place-items:center;color:var(--muted);font-family:var(--latin);font-size:22px;
+    transition:color .2s,transform .2s;
+  }
+  .result-close:hover{color:var(--bone);transform:rotate(90deg)}
+  .result-seal{
+    width:47px;height:47px;display:grid;place-items:center;margin-bottom:24px;
+    background:linear-gradient(150deg,var(--cinnabar-hi),var(--cinnabar) 55%,var(--cinnabar-deep));
+    color:#1b0d08;font-family:var(--serif);font-size:25px;font-weight:600;
+    transform:rotate(-4deg);box-shadow:0 8px 24px rgba(0,0,0,.35);
+    animation:stampIn .7s .12s var(--ease) both;
+  }
+  .result-card .eyebrow{color:var(--jade)}
+  .result-card h2{
+    margin:10px 0 0;font-family:var(--serif);font-size:36px;font-weight:500;
+    letter-spacing:.12em;line-height:1.2;color:var(--bone);
+  }
+  .result-sub{margin:10px 0 0;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+  .result-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:28px;
+    background:var(--line-soft);border:1px solid var(--line-soft);
+  }
+  .result-stats>div{background:#101713;padding:16px 14px 15px;text-align:left}
+  .result-stats b{display:block;font-family:var(--latin);font-size:27px;font-weight:400;line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+  .result-stats span{display:block;margin-top:8px;font-size:8px;letter-spacing:.14em;color:var(--muted)}
+  .result-note{
+    margin:22px 0 0;padding-left:13px;border-left:1px solid var(--cinnabar);
+    font-family:var(--serif);font-size:14px;line-height:1.85;letter-spacing:.07em;color:var(--bone-dim);
+  }
+  .result-actions{display:flex;align-items:center;gap:12px;margin-top:28px}
+  .result-actions button:first-child{
+    display:inline-flex;align-items:center;gap:24px;padding:13px 19px;
+    background:var(--cinnabar);color:#1a0c07;font-size:11px;letter-spacing:.14em;
+    transition:background .2s,transform .2s;
+  }
+  .result-actions button:first-child:hover{background:var(--cinnabar-hi);transform:translateY(-1px)}
+  .result-actions button:first-child span{font-family:var(--latin);font-size:16px;line-height:1}
+  .result-actions button:last-child{padding:13px 5px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  .result-actions button:last-child:hover{color:var(--bone)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:31px;z-index:100;
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;
+    padding:9px 15px;border:1px solid var(--line);background:rgba(17,24,20,.94);
+    color:var(--bone-dim);font-size:10px;letter-spacing:.11em;
+    transition:opacity .25s,transform .25s var(--ease);
+    backdrop-filter:blur(6px);
+  }
+  .toast.is-visible{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- animations ---------- */
+  @keyframes riseIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes charIn{0%{opacity:0;transform:translateY(15px) scale(.965);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
+  .char-in{animation:charIn .45s var(--ease) both}
+  .pinyin.char-in{animation-delay:.035s}
+  @keyframes keyIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @keyframes keyHit{0%{transform:translateY(0) scale(1)}45%{transform:translateY(2px) scale(.965)}100%{transform:translateY(0) scale(1)}}
+  @keyframes keyWrong{0%,100%{transform:translateX(0)}22%{transform:translateX(-3px)}48%{transform:translateX(3px)}72%{transform:translateX(-2px)}}
+  @keyframes slotShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-2px)}}
+  @keyframes errorSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  @keyframes stampIn{0%{opacity:0;transform:scale(1.35) rotate(-11deg);filter:blur(2px)}65%{opacity:1;transform:scale(.96) rotate(-3deg);filter:none}100%{transform:scale(1) rotate(-4deg)}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1240px){
+    .app{padding:0 30px}
+    .workspace{grid-template-columns:214px minmax(0,1fr)}
+    .rail{padding-right:22px}
+    .stage{padding-left:28px}
+    .hud{gap:15px;padding:9px 16px}
+    .focus-grid{grid-template-columns:minmax(220px,1fr) minmax(270px,.95fr);gap:22px}
+    .glyph-block{padding-left:8px}
+  }
+  @media (max-width:1060px){
+    .topbar{grid-template-columns:minmax(190px,1fr) auto auto;gap:13px}
+    .hud{padding:8px 13px;gap:13px}
+    .hud-value{font-size:22px}
+    .hud-value.hud-time{font-size:17px}
+    .ghost-btn span{display:none}
+    .ghost-btn{padding:8px}
+    .workspace{grid-template-columns:198px minmax(0,1fr)}
+    .focus-grid{grid-template-columns:1fr 1fr;gap:17px}
+    .slot-val{font-size:24px}
+    .slot{padding:10px 11px}
+    .slot-key{width:29px;height:29px}
+  }
+  @media (max-width:900px){
+    .app{padding:0 22px}
+    .topbar{grid-template-columns:1fr auto auto;gap:10px}
+    .hud{gap:10px;padding:8px 11px}
+    .hud-cell{min-width:42px}
+    .hud-divider{display:none}
+    .hud-value{font-size:20px}
+    .hud-value.hud-time{font-size:16px}
+    .hud-label{font-size:7px}
+    .side-poem{display:none}
+    .workspace{grid-template-columns:1fr;padding-top:21px}
+    .rail{border-right:0;border-bottom:1px solid var(--line);padding:0 0 15px;display:block}
+    .rail-heading,.rail-quote{display:none}
+    .mode-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0}
+    .mode{padding:10px 9px;border-left:1px solid var(--line)}
+    .mode-copy b{font-size:15px}
+    .mode-copy small{display:none}
+    .mode-arrow{display:none}
+    .daily{display:flex;align-items:center;gap:15px;margin-top:14px;padding:11px 0 0;border-top:1px solid var(--line-soft)}
+    .daily-top{flex:0 0 auto;gap:8px}
+    .daily-top>span{display:none}
+    .daily-top b{font-size:13px}
+    .daily-track{flex:1;margin:0;height:2px}
+    .daily p{display:none}
+    .stage{padding:22px 0 0}
+    .focus-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .app{padding:0 15px}
+    .topbar{grid-template-columns:1fr auto;padding:18px 0 15px}
+    .brand-type h1{font-size:24px}
+    .brand-type p{font-size:8px;letter-spacing:.16em}
+    .seal{width:39px;height:39px;font-size:22px}
+    .hud{
+      grid-column:1/-1;order:3;justify-content:space-between;
+      padding:9px 0 0;border:0;background:none;backdrop-filter:none;gap:5px;
+    }
+    .hud-cell{flex-direction:row;align-items:baseline;gap:5px;min-width:0}
+    .hud-value{font-size:18px}
+    .hud-value.hud-time{font-size:15px}
+    .hud-label{font-size:7px}
+    .top-actions{grid-column:2;grid-row:1}
+    .stage-head{align-items:flex-start;gap:10px}
+    .stage-title h2{font-size:20px;letter-spacing:.08em}
+    .stage-tools{gap:5px}
+    .tool-btn{padding:7px 8px;font-size:9px;gap:5px}
+    .tool-btn svg{display:none}
+    .progress-block{margin-top:16px}
+    .daily{display:none}
+    .practice{padding:14px 14px 15px;min-height:0}
+    .context-wrap{min-height:30px;gap:9px}
+    .context-label{font-size:7px;padding-right:8px}
+    .context{font-size:15px;line-height:1.6}
+    .context.is-long{font-size:12px;max-height:38px}
+    .focus-grid{grid-template-columns:1fr;gap:10px;padding-top:2px}
+    .glyph-block{align-items:center;padding-left:0}
+    .glyph-block::before{left:50%;top:52%;width:154px}
+    .hanzi{font-size:clamp(78px,21vw,100px)}
+    .pinyin{font-size:14px}
+    .glyph-rule{display:none}
+    .decode-block{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+    .slots{margin-top:7px}
+    .slot{min-height:64px;padding:8px 10px}
+    .slot-val{font-size:21px}
+    .slot-key{width:27px;height:27px;font-size:10px}
+    .hint-line{font-size:13px;margin-top:8px}
+    .hint-final{font-size:15px}
+    .mini-rule{margin-top:6px;font-size:10px}
+    .keyboard-panel{margin-top:15px}
+    .keyboard-title{font-size:10px}
+    .keyboard-legend{display:none}
+    .keyboard-state{font-size:7px}
+    .key-final{margin-top:1px}
+    .key-final b{font-size:15px}
+    .key-final i{display:none}
+    .key{padding:3px 4px;border-radius:4px;aspect-ratio:1.06/1}
+    .key-letter{font-size:8px}
+    .key-special{font-size:8px;top:3px;right:4px}
+    .site-footer{display:none}
+    .footer-mid{display:none}
+    .result-card{padding:31px 23px 26px}
+    .result-card h2{font-size:28px}
+    .result-stats{grid-template-columns:repeat(2,1fr)}
+    .result-stats>div{padding:13px 12px}
+    .result-stats b{font-size:23px}
+    .result-actions{gap:8px;flex-wrap:wrap}
+    .result-actions button:first-child{gap:18px}
+  }
+  @media (max-width:460px){
+    .brand{gap:10px}
+    .brand-type h1{font-size:21px;letter-spacing:.12em}
+    .brand-type p{display:none}
+    .mode{padding:8px 5px;grid-template-columns:1fr;gap:3px}
+    .mode-index{font-size:11px}
+    .mode-copy b{font-size:13px;letter-spacing:.03em}
+    .stage-title h2{font-size:18px}
+    .tool-btn--accent b{display:none}
+    .hint-line{font-size:12.5px}
+    .hint-final{font-size:14px}
+    .keyboard{gap:3px}
+    .keyboard-row{gap:3px}
+  }
+  @media (min-width:901px) and (max-height:900px){
+    .topbar{padding:15px 0 12px}
+    .brand-type h1{font-size:26px}
+    .seal{width:41px;height:41px;font-size:23px}
+    .workspace{padding:18px 0 12px}
+    .stage-head h2{font-size:23px;margin-top:6px}
+    .progress-block{margin-top:14px}
+    .practice{min-height:280px;padding:18px 26px 19px}
+    .hanzi{font-size:clamp(88px,9.6vw,136px)}
+    .pinyin{font-size:16px}
+    .glyph-rule{margin-top:10px}
+    .keyboard-panel{margin-top:12px;padding-top:9px}
+    .key{aspect-ratio:1.46/1;padding:4px 8px}
+    .key-letter{font-size:9px}
+    .key-final b{font-size:30px}
+    .key-final i{font-size:13px}
+    .site-footer{padding:8px 0 11px}
+  }
+  @media (min-width:1061px) and (max-height:780px){
+    .topbar{padding-top:11px;padding-bottom:9px}
+    .workspace{padding-top:14px;padding-bottom:7px}
+    .practice{min-height:264px;padding-top:15px;padding-bottom:16px}
+    .hanzi{font-size:clamp(80px,9vw,122px)}
+    .site-footer{padding:7px 0 9px}
+  }
+  @media (max-width:1060px) and (max-height:820px){
+    .practice{min-height:268px}
+    .hanzi{font-size:92px}
+    .slot{min-height:78px}
+    .keyboard-panel{margin-top:10px}
+    .key{aspect-ratio:1.5/1;padding:3px 6px}
+    .key-letter{font-size:8px}
+    .key-final b{font-size:21px}
+    .key-final i{font-size:9px}
+  }
+
+  /* ---------- light theme ---------- */
+  [data-theme="light"]{
+    color-scheme:light;
+    --ink:#f1e8da;
+    --bone:#202923;
+    --bone-dim:#3e4b43;
+    --muted:#4f5e55;
+    --muted-2:#647168;
+    --jade:#3f7059;
+    --jade-deep:#2d5542;
+    --cinnabar:#c34a2e;
+    --cinnabar-hi:#d75b3d;
+    --cinnabar-deep:#96351f;
+    --gold:#a17a43;
+    --line:rgba(31,40,34,.16);
+    --line-soft:rgba(31,40,34,.085);
+  }
+  [data-theme="dark"]{color-scheme:dark}
+
+  [data-theme="light"] .haze{
+    background:
+      radial-gradient(1100px 680px at 16% 4%,rgba(84,128,101,.13),transparent 64%),
+      radial-gradient(900px 620px at 88% 22%,rgba(195,74,46,.075),transparent 68%),
+      radial-gradient(1000px 800px at 50% 100%,rgba(241,232,218,.82),transparent 70%),
+      linear-gradient(180deg,rgba(248,243,234,.2) 0%,rgba(241,232,218,.26) 55%,rgba(241,232,218,.94) 100%);
+  }
+  [data-theme="light"] .moon{
+    background:radial-gradient(circle at 38% 38%,rgba(195,74,46,.13),rgba(195,74,46,.04) 45%,transparent 68%);
+    border-color:rgba(195,74,46,.12);
+    box-shadow:inset 0 0 90px rgba(195,74,46,.04),0 0 140px rgba(195,74,46,.03);
+  }
+  [data-theme="light"] .moon::before{border-color:rgba(31,40,34,.055)}
+  [data-theme="light"] .moon::after{border-color:rgba(195,74,46,.075)}
+  [data-theme="light"] .watermark{-webkit-text-stroke:1px rgba(31,40,34,.055)}
+  [data-theme="light"] .side-poem{color:rgba(31,40,34,.3)}
+  [data-theme="light"] .grain{opacity:.075;mix-blend-mode:multiply}
+
+  [data-theme="light"] .hud{
+    background:rgba(255,252,245,.46);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(76,61,43,.035);
+  }
+  [data-theme="light"] .ghost-btn:hover,
+  [data-theme="light"] .tool-btn:hover{background:rgba(31,40,34,.05);border-color:rgba(31,40,34,.22);color:var(--bone)}
+  [data-theme="light"] .mode:hover{background:linear-gradient(90deg,rgba(31,40,34,.045),transparent 80%)}
+  [data-theme="light"] .daily-track{background:rgba(31,40,34,.11)}
+  [data-theme="light"] .progress-track{background:rgba(31,40,34,.12)}
+
+  [data-theme="light"] .practice{
+    background:
+      radial-gradient(550px 300px at 27% 48%,rgba(83,128,102,.11),transparent 72%),
+      radial-gradient(460px 260px at 78% 42%,rgba(195,74,46,.055),transparent 75%),
+      linear-gradient(160deg,rgba(255,253,247,.82),rgba(236,226,211,.62));
+    border-color:rgba(31,40,34,.14);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 26px 70px rgba(76,61,43,.08);
+  }
+  [data-theme="light"] .practice::before{
+    background-image:linear-gradient(rgba(31,40,34,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(31,40,34,.024) 1px,transparent 1px);
+  }
+  [data-theme="light"] .practice-corners i{border-color:rgba(161,122,67,.55)}
+  [data-theme="light"] .glyph-block::before{
+    border-color:rgba(31,40,34,.09);
+    background:radial-gradient(circle,rgba(255,255,255,.3),transparent 67%);
+  }
+  [data-theme="light"] .hanzi{text-shadow:0 12px 38px rgba(76,61,43,.13)}
+  [data-theme="light"] .pinyin{text-shadow:0 0 26px rgba(63,112,89,.1)}
+  [data-theme="light"] .ctx-char.is-done{color:rgba(63,112,89,.55)}
+  [data-theme="light"] .ctx-char.is-current{color:var(--bone)}
+  [data-theme="light"] .stage.is-error .practice{
+    border-color:rgba(195,74,46,.55);
+    box-shadow:inset 0 0 70px rgba(195,74,46,.06),0 26px 70px rgba(76,61,43,.08);
+  }
+
+  [data-theme="light"] .slot{
+    background:rgba(255,252,246,.52);
+    border-color:rgba(31,40,34,.15);
+  }
+  [data-theme="light"] .slot-val{color:var(--bone-dim)}
+  [data-theme="light"] .slot-key{
+    background:rgba(31,40,34,.04);
+    border-color:rgba(31,40,34,.18);
+    color:var(--jade);
+  }
+  [data-theme="light"] .slot.is-current{background:rgba(195,74,46,.055);border-color:rgba(195,74,46,.55)}
+  [data-theme="light"] .slot.is-current .slot-key{border-color:var(--cinnabar);color:var(--cinnabar)}
+  [data-theme="light"] .slot.is-filled{background:rgba(63,112,89,.07);border-color:rgba(63,112,89,.36)}
+  [data-theme="light"] .slot.is-filled .slot-val{color:var(--jade)}
+  [data-theme="light"] .slot.is-filled .slot-key{color:var(--jade);border-color:rgba(63,112,89,.42);background:rgba(63,112,89,.1)}
+  [data-theme="light"] .hint-line kbd{background:rgba(195,74,46,.08);border-color:rgba(195,74,46,.4)}
+  [data-theme="light"] .mini-rule{color:var(--muted)}
+
+  [data-theme="light"] .kb-seal{
+    background:rgba(195,74,46,.1);
+    border-color:rgba(195,74,46,.32);
+    color:var(--cinnabar);
+  }
+  [data-theme="light"] .key{
+    background:linear-gradient(180deg,#fdf9f1,#e9dfcf);
+    border-color:rgba(52,45,34,.21);
+    border-bottom-color:rgba(52,45,34,.32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 3px 0 #c8b99f,0 5px 12px rgba(83,68,46,.1);
+    color:var(--bone);
+  }
+  [data-theme="light"] .key:hover{
+    background:linear-gradient(180deg,#fffdf8,#f0e7d7);
+    border-color:rgba(52,45,34,.31);
+  }
+  [data-theme="light"] .key-letter{color:#5f6d64;text-shadow:none}
+  [data-theme="light"] .key-final{color:#1f2822;text-shadow:none}
+  [data-theme="light"] .key-final i{color:#69766d}
+  [data-theme="light"] .key-special{color:var(--jade);text-shadow:none}
+  [data-theme="light"] .key.has-bump::after{background:rgba(161,122,67,.65)}
+  [data-theme="light"] .key.is-done{
+    background:linear-gradient(180deg,#e8f3eb,#d3e5d9);
+    border-color:rgba(63,112,89,.42);
+    box-shadow:inset 0 1px 0 #fff,0 3px 0 #a9c2b2,0 0 18px rgba(63,112,89,.08);
+  }
+  [data-theme="light"] .key.is-done .key-letter{color:#4e6a5a}
+  [data-theme="light"] .key.is-done .key-final{color:#24503d}
+  [data-theme="light"] .key.is-target{
+    border-color:rgba(255,224,204,.6);
+    background:linear-gradient(180deg,#d75a3b,#b43c23 54%,#7d2516);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #5e1c11,0 7px 18px rgba(125,37,22,.24),0 0 30px rgba(195,74,46,.25);
+  }
+  [data-theme="light"] .key.is-target .key-letter,
+  [data-theme="light"] .key.is-target .key-final,
+  [data-theme="light"] .key.is-target .key-special{color:#fff8ed;text-shadow:0 1px 2px rgba(0,0,0,.36)}
+  [data-theme="light"] .key.is-target .key-final i{color:rgba(255,248,237,.72)}
+  [data-theme="light"] .key.is-wrong{
+    border-color:rgba(125,37,22,.55);
+    background:linear-gradient(180deg,#b9442c,#7d2516);
+    box-shadow:0 0 20px rgba(195,74,46,.18);
+  }
+  [data-theme="light"] .key.is-wrong .key-letter,
+  [data-theme="light"] .key.is-wrong .key-final,
+  [data-theme="light"] .key.is-wrong .key-special{color:#fff1e8}
+
+  [data-theme="light"] .result-backdrop{background:rgba(238,231,219,.72)}
+  [data-theme="light"] .result-card{
+    background:
+      radial-gradient(440px 260px at 18% 0%,rgba(83,128,102,.11),transparent 65%),
+      linear-gradient(155deg,#fcf8f0,#efe5d5 72%);
+    border-color:rgba(31,40,34,.18);
+    box-shadow:0 38px 120px rgba(76,61,43,.22),inset 0 1px 0 #fff;
+  }
+  [data-theme="light"] .result-card::before{border-color:rgba(31,40,34,.08)}
+  [data-theme="light"] .result-stats>div{background:#f7f0e4}
+  [data-theme="light"] .result-note{color:var(--bone-dim)}
+  [data-theme="light"] .result-actions button:last-child{color:var(--muted)}
+  [data-theme="light"] .toast{
+    background:rgba(252,248,240,.97);
+    border-color:rgba(31,40,34,.16);
+    color:var(--bone-dim);
+    box-shadow:0 12px 30px rgba(76,61,43,.12);
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true">
+  <div class="moon"></div>
+  <div class="haze"></div>
+  <div class="watermark">鹤</div>
+  <div class="side-poem">鹤鸣九皋 · 声闻于天</div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">鹤</div>
+      <div class="brand-type">
+        <h1>鹤鸣</h1>
+        <p>小鹤双拼 · 键上习字</p>
+      </div>
+    </div>
+
+    <div class="hud" aria-label="练习数据">
+      <div class="hud-cell"><span class="hud-value" id="statSpeed">0</span><span class="hud-label">字 / 分</span></div>
+      <div class="hud-divider"></div>
+      <div class="hud-cell"><span class="hud-value"><span id="statAccuracy">100</span><i>%</i></span><span class="hud-label">准确率</span></div>
+      <div class="hud-divider"></div>
+      <div class="hud-cell"><span class="hud-value" id="statStreak">0</span><span class="hud-label">连击</span></div>
+      <div class="hud-divider"></div>
+      <div class="hud-cell"><span class="hud-value hud-time" id="statTime">00:00</span><span class="hud-label" id="timeLabel">用时</span></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="ghost-btn" id="themeBtn" aria-pressed="false" title="切换到浅色主题">
+        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+        <span>明暗</span>
+      </button>
+      <button class="ghost-btn" id="soundBtn" aria-pressed="true" title="按键音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></svg>
+        <span>声音</span>
+      </button>
+      <button class="ghost-btn" id="hintBtn" aria-pressed="true" title="键位提示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span>提示</span>
+      </button>
+      <button class="ghost-btn ghost-btn--restart" id="restartBtn" title="重新开始">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/></svg>
+        <span>重来</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="rail">
+      <div class="rail-heading"><span>修习次第</span><span class="rule"></span></div>
+      <nav class="mode-nav" id="modeNav" aria-label="练习模式">
+        <button class="mode active" data-mode="drill" aria-current="true">
+          <span class="mode-index">壹</span>
+          <span class="mode-copy"><b>声韵入门</b><small>认键 · 两键一音</small></span>
+          <span class="mode-arrow">→</span>
+        </button>
+        <button class="mode" data-mode="char">
+          <span class="mode-index">贰</span>
+          <span class="mode-copy"><b>单字</b><small>一字两键 · 落指成声</small></span>
+          <span class="mode-arrow">→</span>
+        </button>
+        <button class="mode" data-mode="word">
+          <span class="mode-index">叁</span>
+          <span class="mode-copy"><b>词组</b><small>两字四键 · 气口相连</small></span>
+          <span class="mode-arrow">→</span>
+        </button>
+        <button class="mode" data-mode="sentence">
+          <span class="mode-index">肆</span>
+          <span class="mode-copy"><b>长句</b><small>在句子里 · 找回节奏</small></span>
+          <span class="mode-arrow">→</span>
+        </button>
+      </nav>
+
+      <div class="daily">
+        <div class="daily-top"><span>今日功课</span><b><span id="dailyNum">0</span> <i>/ 60 字</i></b></div>
+        <div class="daily-track"><span id="dailyFill"></span></div>
+        <p id="dailyHint">静心，落稳每一个键。</p>
+      </div>
+
+      <div class="rail-quote">
+        <span class="quote-mark">“</span>
+        <p>鹤鸣于九皋<br>声闻于天</p>
+        <cite>《诗经 · 小雅》</cite>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="stage-head">
+        <div class="stage-title">
+          <div class="eyebrow"><span id="modeIndex">壹</span><span class="eyebrow-sep">/</span><span id="modeName">声韵入门</span></div>
+          <h2 id="modeDesc">先认键，再认音。</h2>
+        </div>
+        <div class="stage-tools">
+          <button class="tool-btn" id="skipBtn">
+            <span>换一组</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+          <button class="tool-btn tool-btn--accent" id="challengeBtn"><span>六十秒</span><b>60″</b></button>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-copy"><span id="progressLabel">第 1 / 50 题</span><span id="progressValue">0%</span></div>
+        <div class="progress-track"><span id="progressFill"></span></div>
+      </div>
+
+      <div class="practice" id="practice">
+        <div class="practice-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="context-wrap" id="contextWrap">
+          <div class="context-label" id="contextLabel">声韵入门 · 单音节</div>
+          <div class="context" id="contextLine"></div>
+        </div>
+        <div class="focus-grid">
+          <div class="glyph-block">
+            <div class="pinyin" id="pinyin">shuāng</div>
+            <div class="hanzi" id="hanzi">双</div>
+            <div class="glyph-rule"><span></span><i>·</i><span></span></div>
+          </div>
+          <div class="decode-block">
+            <div class="decode-top"><span>两键一音</span><span id="decodeTip">先声母，后韵母</span></div>
+            <div class="slots" id="slots">
+              <div class="slot" id="slot0">
+                <div class="slot-head"><span class="slot-index">01</span><span class="slot-label" id="slotLabel0">声母</span></div>
+                <div class="slot-body"><b class="slot-val" id="slotVal0">sh</b><kbd class="slot-key" id="slotKey0">U</kbd></div>
+                <span class="slot-glow"></span>
+              </div>
+              <div class="slot" id="slot1">
+                <div class="slot-head"><span class="slot-index">02</span><span class="slot-label">韵母</span></div>
+                <div class="slot-body"><b class="slot-val" id="slotVal1">uang</b><kbd class="slot-key" id="slotKey1">L</kbd></div>
+                <span class="slot-glow"></span>
+              </div>
+            </div>
+            <div class="hint-line" id="hintLine"><span class="hint-dot"></span><span id="hintText">按 <kbd>U</kbd> 键 · 声母 sh 在 U</span></div>
+            <div class="mini-rule" id="miniRule">sh + uang = U L</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keyboard-panel">
+        <div class="keyboard-top">
+          <div class="keyboard-title"><span class="kb-seal">键</span><span>小鹤键位</span></div>
+          <div class="keyboard-legend">
+            <span><i class="legend-dot legend-dot--special"></i>特殊声母</span>
+            <span><i class="legend-dot legend-dot--final"></i>韵母</span>
+          </div>
+          <div class="keyboard-state" id="kbState">等待落键</div>
+        </div>
+        <div class="keyboard" id="keyboard" role="group" aria-label="小鹤双拼虚拟键盘"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>声母 zh / ch / sh → V / I / U</span>
+    <span class="footer-mid">两键一音 · 落指成句</span>
+    <span>请切换英文输入法 · 本地运行</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="result" id="result" hidden>
+  <div class="result-backdrop"></div>
+  <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <button class="result-close" id="resultClose" aria-label="收起结果">×</button>
+    <div class="result-seal" aria-hidden="true">成</div>
+    <div class="eyebrow">一组终了</div>
+    <h2 id="resultTitle">落键有声。</h2>
+    <p class="result-sub" id="resultSub">声韵入门 · 五十题</p>
+    <div class="result-stats">
+      <div><b id="rCpm">0</b><span>字 / 分</span></div>
+      <div><b id="rAcc">0%</b><span>准确率</span></div>
+      <div><b id="rTime">0:00</b><span>用时</span></div>
+      <div><b id="rStreak">0</b><span>最长连击</span></div>
+    </div>
+    <p class="result-note" id="resultNote">先慢一点，把每一个键落稳。</p>
+    <div class="result-actions">
+      <button id="againBtn">再来一组 <span>→</span></button>
+      <button id="resultClose2">看看键位</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"drill":[{"text":"啊","chars":[{"c":"啊","p":"a","code":"aa","ini":"","fin":"a","zero":true}]},{"text":"哦","chars":[{"c":"哦","p":"ó","code":"oo","ini":"","fin":"o","zero":true}]},{"text":"鹅","chars":[{"c":"鹅","p":"é","code":"ee","ini":"","fin":"e","zero":true}]},{"text":"爱","chars":[{"c":"爱","p":"ài","code":"ai","ini":"","fin":"ai","zero":true}]},{"text":"杯","chars":[{"c":"杯","p":"bēi","code":"bw","ini":"b","fin":"ei","zero":false}]},{"text":"奥","chars":[{"c":"奥","p":"ào","code":"ao","ini":"","fin":"ao","zero":true}]},{"text":"欧","chars":[{"c":"欧","p":"ōu","code":"ou","ini":"","fin":"ou","zero":true}]},{"text":"安","chars":[{"c":"安","p":"ān","code":"an","ini":"","fin":"an","zero":true}]},{"text":"恩","chars":[{"c":"恩","p":"ēn","code":"en","ini":"","fin":"en","zero":true}]},{"text":"昂","chars":[{"c":"昂","p":"áng","code":"ah","ini":"","fin":"ang","zero":true}]},{"text":"二","chars":[{"c":"二","p":"èr","code":"er","ini":"","fin":"er","zero":true}]},{"text":"秋","chars":[{"c":"秋","p":"qiū","code":"qq","ini":"q","fin":"iu","zero":false}]},{"text":"雪","chars":[{"c":"雪","p":"xuě","code":"xt","ini":"x","fin":"ue","zero":false}]},{"text":"云","chars":[{"c":"云","p":"yún","code":"yy","ini":"y","fin":"un","zero":false}]},{"text":"书","chars":[{"c":"书","p":"shū","code":"uu","ini":"sh","fin":"u","zero":false}]},{"text":"吃","chars":[{"c":"吃","p":"chī","code":"ii","ini":"ch","fin":"i","zero":false}]},{"text":"火","chars":[{"c":"火","p":"huǒ","code":"ho","ini":"h","fin":"uo","zero":false}]},{"text":"谢","chars":[{"c":"谢","p":"xiè","code":"xp","ini":"x","fin":"ie","zero":false}]},{"text":"中","chars":[{"c":"中","p":"zhōng","code":"vs","ini":"zh","fin":"ong","zero":false}]},{"text":"穷","chars":[{"c":"穷","p":"qióng","code":"qs","ini":"q","fin":"iong","zero":false}]},{"text":"灯","chars":[{"c":"灯","p":"dēng","code":"dg","ini":"d","fin":"eng","zero":false}]},{"text":"方","chars":[{"c":"方","p":"fāng","code":"fh","ini":"f","fin":"ang","zero":false}]},{"text":"山","chars":[{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false}]},{"text":"星","chars":[{"c":"星","p":"xīng","code":"xk","ini":"x","fin":"ing","zero":false}]},{"text":"快","chars":[{"c":"快","p":"kuài","code":"kk","ini":"k","fin":"uai","zero":false}]},{"text":"想","chars":[{"c":"想","p":"xiǎng","code":"xl","ini":"x","fin":"iang","zero":false}]},{"text":"光","chars":[{"c":"光","p":"guāng","code":"gl","ini":"g","fin":"uang","zero":false}]},{"text":"手","chars":[{"c":"手","p":"shǒu","code":"uz","ini":"sh","fin":"ou","zero":false}]},{"text":"下","chars":[{"c":"下","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false}]},{"text":"花","chars":[{"c":"花","p":"huā","code":"hx","ini":"h","fin":"ua","zero":false}]},{"text":"好","chars":[{"c":"好","p":"hǎo","code":"hc","ini":"h","fin":"ao","zero":false}]},{"text":"水","chars":[{"c":"水","p":"shuǐ","code":"uv","ini":"sh","fin":"ui","zero":false}]},{"text":"女","chars":[{"c":"女","p":"nǚ","code":"nv","ini":"n","fin":"ü","zero":false}]},{"text":"心","chars":[{"c":"心","p":"xīn","code":"xb","ini":"x","fin":"in","zero":false}]},{"text":"鸟","chars":[{"c":"鸟","p":"niǎo","code":"nn","ini":"n","fin":"iao","zero":false}]},{"text":"天","chars":[{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false}]},{"text":"船","chars":[{"c":"船","p":"chuán","code":"ir","ini":"ch","fin":"uan","zero":false}]},{"text":"卷","chars":[{"c":"卷","p":"juǎn","code":"jr","ini":"j","fin":"uan","zero":false}]},{"text":"月","chars":[{"c":"月","p":"yuè","code":"yt","ini":"y","fin":"ue","zero":false}]},{"text":"人","chars":[{"c":"人","p":"rén","code":"rf","ini":"r","fin":"en","zero":false}]},{"text":"走","chars":[{"c":"走","p":"zǒu","code":"zz","ini":"z","fin":"ou","zero":false}]},{"text":"饭","chars":[{"c":"饭","p":"fàn","code":"fj","ini":"f","fin":"an","zero":false}]},{"text":"明","chars":[{"c":"明","p":"míng","code":"mk","ini":"m","fin":"ing","zero":false}]},{"text":"白","chars":[{"c":"白","p":"bái","code":"bd","ini":"b","fin":"ai","zero":false}]},{"text":"黑","chars":[{"c":"黑","p":"hēi","code":"hw","ini":"h","fin":"ei","zero":false}]},{"text":"东","chars":[{"c":"东","p":"dōng","code":"ds","ini":"d","fin":"ong","zero":false}]},{"text":"南","chars":[{"c":"南","p":"nán","code":"nj","ini":"n","fin":"an","zero":false}]},{"text":"北","chars":[{"c":"北","p":"běi","code":"bw","ini":"b","fin":"ei","zero":false}]},{"text":"知","chars":[{"c":"知","p":"zhī","code":"vi","ini":"zh","fin":"i","zero":false}]},{"text":"诗","chars":[{"c":"诗","p":"shī","code":"ui","ini":"sh","fin":"i","zero":false}]}],"char":[{"text":"的","chars":[{"c":"的","p":"de","code":"de","ini":"d","fin":"e","zero":false}]},{"text":"一","chars":[{"c":"一","p":"yī","code":"yi","ini":"y","fin":"i","zero":false}]},{"text":"是","chars":[{"c":"是","p":"shì","code":"ui","ini":"sh","fin":"i","zero":false}]},{"text":"不","chars":[{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false}]},{"text":"了","chars":[{"c":"了","p":"le","code":"le","ini":"l","fin":"e","zero":false}]},{"text":"人","chars":[{"c":"人","p":"rén","code":"rf","ini":"r","fin":"en","zero":false}]},{"text":"我","chars":[{"c":"我","p":"wǒ","code":"wo","ini":"w","fin":"o","zero":false}]},{"text":"你","chars":[{"c":"你","p":"nǐ","code":"ni","ini":"n","fin":"i","zero":false}]},{"text":"他","chars":[{"c":"他","p":"tā","code":"ta","ini":"t","fin":"a","zero":false}]},{"text":"她","chars":[{"c":"她","p":"tā","code":"ta","ini":"t","fin":"a","zero":false}]},{"text":"这","chars":[{"c":"这","p":"zhè","code":"ve","ini":"zh","fin":"e","zero":false}]},{"text":"那","chars":[{"c":"那","p":"nà","code":"na","ini":"n","fin":"a","zero":false}]},{"text":"好","chars":[{"c":"好","p":"hǎo","code":"hc","ini":"h","fin":"ao","zero":false}]},{"text":"很","chars":[{"c":"很","p":"hěn","code":"hf","ini":"h","fin":"en","zero":false}]},{"text":"都","chars":[{"c":"都","p":"dōu","code":"dz","ini":"d","fin":"ou","zero":false}]},{"text":"也","chars":[{"c":"也","p":"yě","code":"ye","ini":"y","fin":"e","zero":false}]},{"text":"又","chars":[{"c":"又","p":"yòu","code":"yz","ini":"y","fin":"ou","zero":false}]},{"text":"还","chars":[{"c":"还","p":"hái","code":"hd","ini":"h","fin":"ai","zero":false}]},{"text":"就","chars":[{"c":"就","p":"jiù","code":"jq","ini":"j","fin":"iu","zero":false}]},{"text":"才","chars":[{"c":"才","p":"cái","code":"cd","ini":"c","fin":"ai","zero":false}]},{"text":"会","chars":[{"c":"会","p":"huì","code":"hv","ini":"h","fin":"ui","zero":false}]},{"text":"能","chars":[{"c":"能","p":"néng","code":"ng","ini":"n","fin":"eng","zero":false}]},{"text":"要","chars":[{"c":"要","p":"yào","code":"yc","ini":"y","fin":"ao","zero":false}]},{"text":"想","chars":[{"c":"想","p":"xiǎng","code":"xl","ini":"x","fin":"iang","zero":false}]},{"text":"说","chars":[{"c":"说","p":"shuō","code":"uo","ini":"sh","fin":"uo","zero":false}]},{"text":"看","chars":[{"c":"看","p":"kàn","code":"kj","ini":"k","fin":"an","zero":false}]},{"text":"听","chars":[{"c":"听","p":"tīng","code":"tk","ini":"t","fin":"ing","zero":false}]},{"text":"走","chars":[{"c":"走","p":"zǒu","code":"zz","ini":"z","fin":"ou","zero":false}]},{"text":"来","chars":[{"c":"来","p":"lái","code":"ld","ini":"l","fin":"ai","zero":false}]},{"text":"去","chars":[{"c":"去","p":"qù","code":"qu","ini":"q","fin":"u","zero":false}]},{"text":"上","chars":[{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false}]},{"text":"下","chars":[{"c":"下","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false}]},{"text":"大","chars":[{"c":"大","p":"dà","code":"da","ini":"d","fin":"a","zero":false}]},{"text":"小","chars":[{"c":"小","p":"xiǎo","code":"xn","ini":"x","fin":"iao","zero":false}]},{"text":"多","chars":[{"c":"多","p":"duō","code":"do","ini":"d","fin":"uo","zero":false}]},{"text":"少","chars":[{"c":"少","p":"shǎo","code":"uc","ini":"sh","fin":"ao","zero":false}]},{"text":"早","chars":[{"c":"早","p":"zǎo","code":"zc","ini":"z","fin":"ao","zero":false}]},{"text":"晚","chars":[{"c":"晚","p":"wǎn","code":"wj","ini":"w","fin":"an","zero":false}]},{"text":"天","chars":[{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false}]},{"text":"地","chars":[{"c":"地","p":"dì","code":"di","ini":"d","fin":"i","zero":false}]},{"text":"山","chars":[{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false}]},{"text":"水","chars":[{"c":"水","p":"shuǐ","code":"uv","ini":"sh","fin":"ui","zero":false}]},{"text":"风","chars":[{"c":"风","p":"fēng","code":"fg","ini":"f","fin":"eng","zero":false}]},{"text":"雨","chars":[{"c":"雨","p":"yǔ","code":"yu","ini":"y","fin":"u","zero":false}]},{"text":"云","chars":[{"c":"云","p":"yún","code":"yy","ini":"y","fin":"un","zero":false}]},{"text":"月","chars":[{"c":"月","p":"yuè","code":"yt","ini":"y","fin":"ue","zero":false}]},{"text":"花","chars":[{"c":"花","p":"huā","code":"hx","ini":"h","fin":"ua","zero":false}]},{"text":"鸟","chars":[{"c":"鸟","p":"niǎo","code":"nn","ini":"n","fin":"iao","zero":false}]},{"text":"鱼","chars":[{"c":"鱼","p":"yú","code":"yu","ini":"y","fin":"u","zero":false}]},{"text":"心","chars":[{"c":"心","p":"xīn","code":"xb","ini":"x","fin":"in","zero":false}]},{"text":"手","chars":[{"c":"手","p":"shǒu","code":"uz","ini":"sh","fin":"ou","zero":false}]},{"text":"目","chars":[{"c":"目","p":"mù","code":"mu","ini":"m","fin":"u","zero":false}]},{"text":"口","chars":[{"c":"口","p":"kǒu","code":"kz","ini":"k","fin":"ou","zero":false}]},{"text":"耳","chars":[{"c":"耳","p":"ěr","code":"er","ini":"","fin":"er","zero":true}]},{"text":"日","chars":[{"c":"日","p":"rì","code":"ri","ini":"r","fin":"i","zero":false}]},{"text":"光","chars":[{"c":"光","p":"guāng","code":"gl","ini":"g","fin":"uang","zero":false}]},{"text":"明","chars":[{"c":"明","p":"míng","code":"mk","ini":"m","fin":"ing","zero":false}]},{"text":"暗","chars":[{"c":"暗","p":"àn","code":"an","ini":"","fin":"an","zero":true}]},{"text":"春","chars":[{"c":"春","p":"chūn","code":"iy","ini":"ch","fin":"un","zero":false}]},{"text":"夏","chars":[{"c":"夏","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false}]},{"text":"秋","chars":[{"c":"秋","p":"qiū","code":"qq","ini":"q","fin":"iu","zero":false}]},{"text":"冬","chars":[{"c":"冬","p":"dōng","code":"ds","ini":"d","fin":"ong","zero":false}]},{"text":"东","chars":[{"c":"东","p":"dōng","code":"ds","ini":"d","fin":"ong","zero":false}]},{"text":"南","chars":[{"c":"南","p":"nán","code":"nj","ini":"n","fin":"an","zero":false}]},{"text":"西","chars":[{"c":"西","p":"xī","code":"xi","ini":"x","fin":"i","zero":false}]},{"text":"北","chars":[{"c":"北","p":"běi","code":"bw","ini":"b","fin":"ei","zero":false}]},{"text":"中","chars":[{"c":"中","p":"zhōng","code":"vs","ini":"zh","fin":"ong","zero":false}]},{"text":"国","chars":[{"c":"国","p":"guó","code":"go","ini":"g","fin":"uo","zero":false}]},{"text":"家","chars":[{"c":"家","p":"jiā","code":"jx","ini":"j","fin":"ia","zero":false}]},{"text":"爱","chars":[{"c":"爱","p":"ài","code":"ai","ini":"","fin":"ai","zero":true}]},{"text":"梦","chars":[{"c":"梦","p":"mèng","code":"mg","ini":"m","fin":"eng","zero":false}]},{"text":"星","chars":[{"c":"星","p":"xīng","code":"xk","ini":"x","fin":"ing","zero":false}]},{"text":"海","chars":[{"c":"海","p":"hǎi","code":"hd","ini":"h","fin":"ai","zero":false}]},{"text":"江","chars":[{"c":"江","p":"jiāng","code":"jl","ini":"j","fin":"iang","zero":false}]},{"text":"河","chars":[{"c":"河","p":"hé","code":"he","ini":"h","fin":"e","zero":false}]},{"text":"湖","chars":[{"c":"湖","p":"hú","code":"hu","ini":"h","fin":"u","zero":false}]},{"text":"林","chars":[{"c":"林","p":"lín","code":"lb","ini":"l","fin":"in","zero":false}]},{"text":"森","chars":[{"c":"森","p":"sēn","code":"sf","ini":"s","fin":"en","zero":false}]},{"text":"石","chars":[{"c":"石","p":"shí","code":"ui","ini":"sh","fin":"i","zero":false}]},{"text":"竹","chars":[{"c":"竹","p":"zhú","code":"vu","ini":"zh","fin":"u","zero":false}]},{"text":"梅","chars":[{"c":"梅","p":"méi","code":"mw","ini":"m","fin":"ei","zero":false}]},{"text":"兰","chars":[{"c":"兰","p":"lán","code":"lj","ini":"l","fin":"an","zero":false}]},{"text":"菊","chars":[{"c":"菊","p":"jú","code":"ju","ini":"j","fin":"u","zero":false}]},{"text":"松","chars":[{"c":"松","p":"sōng","code":"ss","ini":"s","fin":"ong","zero":false}]},{"text":"鹤","chars":[{"c":"鹤","p":"hè","code":"he","ini":"h","fin":"e","zero":false}]},{"text":"雪","chars":[{"c":"雪","p":"xuě","code":"xt","ini":"x","fin":"ue","zero":false}]},{"text":"霜","chars":[{"c":"霜","p":"shuāng","code":"ul","ini":"sh","fin":"uang","zero":false}]},{"text":"露","chars":[{"c":"露","p":"lù","code":"lu","ini":"l","fin":"u","zero":false}]},{"text":"霞","chars":[{"c":"霞","p":"xiá","code":"xx","ini":"x","fin":"ia","zero":false}]},{"text":"烟","chars":[{"c":"烟","p":"yān","code":"yj","ini":"y","fin":"an","zero":false}]},{"text":"舟","chars":[{"c":"舟","p":"zhōu","code":"vz","ini":"zh","fin":"ou","zero":false}]},{"text":"灯","chars":[{"c":"灯","p":"dēng","code":"dg","ini":"d","fin":"eng","zero":false}]},{"text":"书","chars":[{"c":"书","p":"shū","code":"uu","ini":"sh","fin":"u","zero":false}]},{"text":"琴","chars":[{"c":"琴","p":"qín","code":"qb","ini":"q","fin":"in","zero":false}]},{"text":"茶","chars":[{"c":"茶","p":"chá","code":"ia","ini":"ch","fin":"a","zero":false}]},{"text":"酒","chars":[{"c":"酒","p":"jiǔ","code":"jq","ini":"j","fin":"iu","zero":false}]},{"text":"诗","chars":[{"c":"诗","p":"shī","code":"ui","ini":"sh","fin":"i","zero":false}]},{"text":"画","chars":[{"c":"画","p":"huà","code":"hx","ini":"h","fin":"ua","zero":false}]},{"text":"字","chars":[{"c":"字","p":"zì","code":"zi","ini":"z","fin":"i","zero":false}]},{"text":"声","chars":[{"c":"声","p":"shēng","code":"ug","ini":"sh","fin":"eng","zero":false}]}],"word":[{"text":"你好","chars":[{"c":"你","p":"nǐ","code":"ni","ini":"n","fin":"i","zero":false},{"c":"好","p":"hǎo","code":"hc","ini":"h","fin":"ao","zero":false}]},{"text":"世界","chars":[{"c":"世","p":"shì","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"界","p":"jiè","code":"jp","ini":"j","fin":"ie","zero":false}]},{"text":"时间","chars":[{"c":"时","p":"shí","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"间","p":"jiān","code":"jm","ini":"j","fin":"ian","zero":false}]},{"text":"朋友","chars":[{"c":"朋","p":"péng","code":"pg","ini":"p","fin":"eng","zero":false},{"c":"友","p":"yǒu","code":"yz","ini":"y","fin":"ou","zero":false}]},{"text":"学习","chars":[{"c":"学","p":"xué","code":"xt","ini":"x","fin":"ue","zero":false},{"c":"习","p":"xí","code":"xi","ini":"x","fin":"i","zero":false}]},{"text":"工作","chars":[{"c":"工","p":"gōng","code":"gs","ini":"g","fin":"ong","zero":false},{"c":"作","p":"zuò","code":"zo","ini":"z","fin":"uo","zero":false}]},{"text":"生活","chars":[{"c":"生","p":"shēng","code":"ug","ini":"sh","fin":"eng","zero":false},{"c":"活","p":"huó","code":"ho","ini":"h","fin":"uo","zero":false}]},{"text":"城市","chars":[{"c":"城","p":"chéng","code":"ig","ini":"ch","fin":"eng","zero":false},{"c":"市","p":"shì","code":"ui","ini":"sh","fin":"i","zero":false}]},{"text":"天空","chars":[{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false},{"c":"空","p":"kōng","code":"ks","ini":"k","fin":"ong","zero":false}]},{"text":"大海","chars":[{"c":"大","p":"dà","code":"da","ini":"d","fin":"a","zero":false},{"c":"海","p":"hǎi","code":"hd","ini":"h","fin":"ai","zero":false}]},{"text":"山川","chars":[{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false},{"c":"川","p":"chuān","code":"ir","ini":"ch","fin":"uan","zero":false}]},{"text":"河流","chars":[{"c":"河","p":"hé","code":"he","ini":"h","fin":"e","zero":false},{"c":"流","p":"liú","code":"lq","ini":"l","fin":"iu","zero":false}]},{"text":"风景","chars":[{"c":"风","p":"fēng","code":"fg","ini":"f","fin":"eng","zero":false},{"c":"景","p":"jǐng","code":"jk","ini":"j","fin":"ing","zero":false}]},{"text":"音乐","chars":[{"c":"音","p":"yīn","code":"yb","ini":"y","fin":"in","zero":false},{"c":"乐","p":"lè","code":"le","ini":"l","fin":"e","zero":false}]},{"text":"读书","chars":[{"c":"读","p":"dú","code":"du","ini":"d","fin":"u","zero":false},{"c":"书","p":"shū","code":"uu","ini":"sh","fin":"u","zero":false}]},{"text":"写字","chars":[{"c":"写","p":"xiě","code":"xp","ini":"x","fin":"ie","zero":false},{"c":"字","p":"zì","code":"zi","ini":"z","fin":"i","zero":false}]},{"text":"键盘","chars":[{"c":"键","p":"jiàn","code":"jm","ini":"j","fin":"ian","zero":false},{"c":"盘","p":"pán","code":"pj","ini":"p","fin":"an","zero":false}]},{"text":"双拼","chars":[{"c":"双","p":"shuāng","code":"ul","ini":"sh","fin":"uang","zero":false},{"c":"拼","p":"pīn","code":"pb","ini":"p","fin":"in","zero":false}]},{"text":"练习","chars":[{"c":"练","p":"liàn","code":"lm","ini":"l","fin":"ian","zero":false},{"c":"习","p":"xí","code":"xi","ini":"x","fin":"i","zero":false}]},{"text":"进步","chars":[{"c":"进","p":"jìn","code":"jb","ini":"j","fin":"in","zero":false},{"c":"步","p":"bù","code":"bu","ini":"b","fin":"u","zero":false}]},{"text":"清晨","chars":[{"c":"清","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"晨","p":"chén","code":"if","ini":"ch","fin":"en","zero":false}]},{"text":"黄昏","chars":[{"c":"黄","p":"huáng","code":"hl","ini":"h","fin":"uang","zero":false},{"c":"昏","p":"hūn","code":"hy","ini":"h","fin":"un","zero":false}]},{"text":"月光","chars":[{"c":"月","p":"yuè","code":"yt","ini":"y","fin":"ue","zero":false},{"c":"光","p":"guāng","code":"gl","ini":"g","fin":"uang","zero":false}]},{"text":"星星","chars":[{"c":"星","p":"xīng","code":"xk","ini":"x","fin":"ing","zero":false},{"c":"星","p":"xīng","code":"xk","ini":"x","fin":"ing","zero":false}]},{"text":"春风","chars":[{"c":"春","p":"chūn","code":"iy","ini":"ch","fin":"un","zero":false},{"c":"风","p":"fēng","code":"fg","ini":"f","fin":"eng","zero":false}]},{"text":"秋雨","chars":[{"c":"秋","p":"qiū","code":"qq","ini":"q","fin":"iu","zero":false},{"c":"雨","p":"yǔ","code":"yu","ini":"y","fin":"u","zero":false}]},{"text":"冬雪","chars":[{"c":"冬","p":"dōng","code":"ds","ini":"d","fin":"ong","zero":false},{"c":"雪","p":"xuě","code":"xt","ini":"x","fin":"ue","zero":false}]},{"text":"夏日","chars":[{"c":"夏","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false},{"c":"日","p":"rì","code":"ri","ini":"r","fin":"i","zero":false}]},{"text":"远方","chars":[{"c":"远","p":"yuǎn","code":"yr","ini":"y","fin":"uan","zero":false},{"c":"方","p":"fāng","code":"fh","ini":"f","fin":"ang","zero":false}]},{"text":"故乡","chars":[{"c":"故","p":"gù","code":"gu","ini":"g","fin":"u","zero":false},{"c":"乡","p":"xiāng","code":"xl","ini":"x","fin":"iang","zero":false}]},{"text":"归来","chars":[{"c":"归","p":"guī","code":"gv","ini":"g","fin":"ui","zero":false},{"c":"来","p":"lái","code":"ld","ini":"l","fin":"ai","zero":false}]},{"text":"出发","chars":[{"c":"出","p":"chū","code":"iu","ini":"ch","fin":"u","zero":false},{"c":"发","p":"fā","code":"fa","ini":"f","fin":"a","zero":false}]},{"text":"微笑","chars":[{"c":"微","p":"wēi","code":"ww","ini":"w","fin":"ei","zero":false},{"c":"笑","p":"xiào","code":"xn","ini":"x","fin":"iao","zero":false}]},{"text":"安静","chars":[{"c":"安","p":"ān","code":"an","ini":"","fin":"an","zero":true},{"c":"静","p":"jìng","code":"jk","ini":"j","fin":"ing","zero":false}]},{"text":"自由","chars":[{"c":"自","p":"zì","code":"zi","ini":"z","fin":"i","zero":false},{"c":"由","p":"yóu","code":"yz","ini":"y","fin":"ou","zero":false}]},{"text":"温柔","chars":[{"c":"温","p":"wēn","code":"wf","ini":"w","fin":"en","zero":false},{"c":"柔","p":"róu","code":"rz","ini":"r","fin":"ou","zero":false}]},{"text":"勇敢","chars":[{"c":"勇","p":"yǒng","code":"ys","ini":"y","fin":"ong","zero":false},{"c":"敢","p":"gǎn","code":"gj","ini":"g","fin":"an","zero":false}]},{"text":"希望","chars":[{"c":"希","p":"xī","code":"xi","ini":"x","fin":"i","zero":false},{"c":"望","p":"wàng","code":"wh","ini":"w","fin":"ang","zero":false}]},{"text":"回忆","chars":[{"c":"回","p":"huí","code":"hv","ini":"h","fin":"ui","zero":false},{"c":"忆","p":"yì","code":"yi","ini":"y","fin":"i","zero":false}]},{"text":"未来","chars":[{"c":"未","p":"wèi","code":"ww","ini":"w","fin":"ei","zero":false},{"c":"来","p":"lái","code":"ld","ini":"l","fin":"ai","zero":false}]},{"text":"此刻","chars":[{"c":"此","p":"cǐ","code":"ci","ini":"c","fin":"i","zero":false},{"c":"刻","p":"kè","code":"ke","ini":"k","fin":"e","zero":false}]},{"text":"慢慢","chars":[{"c":"慢","p":"màn","code":"mj","ini":"m","fin":"an","zero":false},{"c":"慢","p":"màn","code":"mj","ini":"m","fin":"an","zero":false}]},{"text":"认真","chars":[{"c":"认","p":"rèn","code":"rf","ini":"r","fin":"en","zero":false},{"c":"真","p":"zhēn","code":"vf","ini":"zh","fin":"en","zero":false}]},{"text":"从容","chars":[{"c":"从","p":"cóng","code":"cs","ini":"c","fin":"ong","zero":false},{"c":"容","p":"róng","code":"rs","ini":"r","fin":"ong","zero":false}]},{"text":"清风","chars":[{"c":"清","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"风","p":"fēng","code":"fg","ini":"f","fin":"eng","zero":false}]},{"text":"明月","chars":[{"c":"明","p":"míng","code":"mk","ini":"m","fin":"ing","zero":false},{"c":"月","p":"yuè","code":"yt","ini":"y","fin":"ue","zero":false}]},{"text":"松间","chars":[{"c":"松","p":"sōng","code":"ss","ini":"s","fin":"ong","zero":false},{"c":"间","p":"jiān","code":"jm","ini":"j","fin":"ian","zero":false}]},{"text":"清泉","chars":[{"c":"清","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"泉","p":"quán","code":"qr","ini":"q","fin":"uan","zero":false}]},{"text":"落花","chars":[{"c":"落","p":"luò","code":"lo","ini":"l","fin":"uo","zero":false},{"c":"花","p":"huā","code":"hx","ini":"h","fin":"ua","zero":false}]},{"text":"归鸟","chars":[{"c":"归","p":"guī","code":"gv","ini":"g","fin":"ui","zero":false},{"c":"鸟","p":"niǎo","code":"nn","ini":"n","fin":"iao","zero":false}]},{"text":"远山","chars":[{"c":"远","p":"yuǎn","code":"yr","ini":"y","fin":"uan","zero":false},{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false}]},{"text":"江湖","chars":[{"c":"江","p":"jiāng","code":"jl","ini":"j","fin":"iang","zero":false},{"c":"湖","p":"hú","code":"hu","ini":"h","fin":"u","zero":false}]},{"text":"烟雨","chars":[{"c":"烟","p":"yān","code":"yj","ini":"y","fin":"an","zero":false},{"c":"雨","p":"yǔ","code":"yu","ini":"y","fin":"u","zero":false}]},{"text":"一蓑","chars":[{"c":"一","p":"yī","code":"yi","ini":"y","fin":"i","zero":false},{"c":"蓑","p":"suō","code":"so","ini":"s","fin":"uo","zero":false}]},{"text":"平生","chars":[{"c":"平","p":"píng","code":"pk","ini":"p","fin":"ing","zero":false},{"c":"生","p":"shēng","code":"ug","ini":"sh","fin":"eng","zero":false}]},{"text":"纸上","chars":[{"c":"纸","p":"zhǐ","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false}]}],"sentence":[{"text":"山不在高，有仙则名。","chars":[{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"在","p":"zài","code":"zd","ini":"z","fin":"ai","zero":false},{"c":"高","p":"gāo","code":"gc","ini":"g","fin":"ao","zero":false},{"c":"，","skip":true},{"c":"有","p":"yǒu","code":"yz","ini":"y","fin":"ou","zero":false},{"c":"仙","p":"xiān","code":"xm","ini":"x","fin":"ian","zero":false},{"c":"则","p":"zé","code":"ze","ini":"z","fin":"e","zero":false},{"c":"名","p":"míng","code":"mk","ini":"m","fin":"ing","zero":false},{"c":"。","skip":true}]},{"text":"行到水穷处，坐看云起时。","chars":[{"c":"行","p":"xíng","code":"xk","ini":"x","fin":"ing","zero":false},{"c":"到","p":"dào","code":"dc","ini":"d","fin":"ao","zero":false},{"c":"水","p":"shuǐ","code":"uv","ini":"sh","fin":"ui","zero":false},{"c":"穷","p":"qióng","code":"qs","ini":"q","fin":"iong","zero":false},{"c":"处","p":"chù","code":"iu","ini":"ch","fin":"u","zero":false},{"c":"，","skip":true},{"c":"坐","p":"zuò","code":"zo","ini":"z","fin":"uo","zero":false},{"c":"看","p":"kàn","code":"kj","ini":"k","fin":"an","zero":false},{"c":"云","p":"yún","code":"yy","ini":"y","fin":"un","zero":false},{"c":"起","p":"qǐ","code":"qi","ini":"q","fin":"i","zero":false},{"c":"时","p":"shí","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"。","skip":true}]},{"text":"长风破浪会有时，直挂云帆济沧海。","chars":[{"c":"长","p":"zhǎng","code":"vh","ini":"zh","fin":"ang","zero":false},{"c":"风","p":"cháng","code":"fg","ini":"f","fin":"eng","zero":false},{"c":"破","p":"pò","code":"po","ini":"p","fin":"o","zero":false},{"c":"浪","p":"làng","code":"lh","ini":"l","fin":"ang","zero":false},{"c":"会","p":"huì","code":"hv","ini":"h","fin":"ui","zero":false},{"c":"有","p":"yǒu","code":"yz","ini":"y","fin":"ou","zero":false},{"c":"时","p":"shí","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"，","skip":true},{"c":"直","p":"zhí","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"挂","p":"guà","code":"gx","ini":"g","fin":"ua","zero":false},{"c":"云","p":"yún","code":"yy","ini":"y","fin":"un","zero":false},{"c":"帆","p":"fān","code":"fj","ini":"f","fin":"an","zero":false},{"c":"济","p":"jì","code":"ji","ini":"j","fin":"i","zero":false},{"c":"沧","p":"cāng","code":"ch","ini":"c","fin":"ang","zero":false},{"c":"海","p":"hǎi","code":"hd","ini":"h","fin":"ai","zero":false},{"c":"。","skip":true}]},{"text":"纸上得来终觉浅，绝知此事要躬行。","chars":[{"c":"纸","p":"zhǐ","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false},{"c":"得","p":"dé","code":"de","ini":"d","fin":"e","zero":false},{"c":"来","p":"lái","code":"ld","ini":"l","fin":"ai","zero":false},{"c":"终","p":"zhōng","code":"vs","ini":"zh","fin":"ong","zero":false},{"c":"觉","p":"jué","code":"jt","ini":"j","fin":"ue","zero":false},{"c":"浅","p":"qiǎn","code":"qm","ini":"q","fin":"ian","zero":false},{"c":"，","skip":true},{"c":"绝","p":"jué","code":"jt","ini":"j","fin":"ue","zero":false},{"c":"知","p":"zhī","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"此","p":"cǐ","code":"ci","ini":"c","fin":"i","zero":false},{"c":"事","p":"shì","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"要","p":"yào","code":"yc","ini":"y","fin":"ao","zero":false},{"c":"躬","p":"gōng","code":"gs","ini":"g","fin":"ong","zero":false},{"c":"行","p":"xíng","code":"xk","ini":"x","fin":"ing","zero":false},{"c":"。","skip":true}]},{"text":"人生天地间，忽如远行客。","chars":[{"c":"人","p":"rén","code":"rf","ini":"r","fin":"en","zero":false},{"c":"生","p":"shēng","code":"ug","ini":"sh","fin":"eng","zero":false},{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false},{"c":"地","p":"dì","code":"di","ini":"d","fin":"i","zero":false},{"c":"间","p":"jiān","code":"jm","ini":"j","fin":"ian","zero":false},{"c":"，","skip":true},{"c":"忽","p":"hū","code":"hu","ini":"h","fin":"u","zero":false},{"c":"如","p":"rú","code":"ru","ini":"r","fin":"u","zero":false},{"c":"远","p":"yuǎn","code":"yr","ini":"y","fin":"uan","zero":false},{"c":"行","p":"xíng","code":"xk","ini":"x","fin":"ing","zero":false},{"c":"客","p":"kè","code":"ke","ini":"k","fin":"e","zero":false},{"c":"。","skip":true}]},{"text":"明月松间照，清泉石上流。","chars":[{"c":"明","p":"míng","code":"mk","ini":"m","fin":"ing","zero":false},{"c":"月","p":"yuè","code":"yt","ini":"y","fin":"ue","zero":false},{"c":"松","p":"sōng","code":"ss","ini":"s","fin":"ong","zero":false},{"c":"间","p":"jiān","code":"jm","ini":"j","fin":"ian","zero":false},{"c":"照","p":"zhào","code":"vc","ini":"zh","fin":"ao","zero":false},{"c":"，","skip":true},{"c":"清","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"泉","p":"quán","code":"qr","ini":"q","fin":"uan","zero":false},{"c":"石","p":"shí","code":"ui","ini":"sh","fin":"i","zero":false},{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false},{"c":"流","p":"liú","code":"lq","ini":"l","fin":"iu","zero":false},{"c":"。","skip":true}]},{"text":"海内存知己，天涯若比邻。","chars":[{"c":"海","p":"hǎi","code":"hd","ini":"h","fin":"ai","zero":false},{"c":"内","p":"nèi","code":"nw","ini":"n","fin":"ei","zero":false},{"c":"存","p":"cún","code":"cy","ini":"c","fin":"un","zero":false},{"c":"知","p":"zhī","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"己","p":"jǐ","code":"ji","ini":"j","fin":"i","zero":false},{"c":"，","skip":true},{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false},{"c":"涯","p":"yá","code":"ya","ini":"y","fin":"a","zero":false},{"c":"若","p":"ruò","code":"ro","ini":"r","fin":"uo","zero":false},{"c":"比","p":"bǐ","code":"bi","ini":"b","fin":"i","zero":false},{"c":"邻","p":"lín","code":"lb","ini":"l","fin":"in","zero":false},{"c":"。","skip":true}]},{"text":"欲穷千里目，更上一层楼。","chars":[{"c":"欲","p":"yù","code":"yu","ini":"y","fin":"u","zero":false},{"c":"穷","p":"qióng","code":"qs","ini":"q","fin":"iong","zero":false},{"c":"千","p":"qiān","code":"qm","ini":"q","fin":"ian","zero":false},{"c":"里","p":"lǐ","code":"li","ini":"l","fin":"i","zero":false},{"c":"目","p":"mù","code":"mu","ini":"m","fin":"u","zero":false},{"c":"，","skip":true},{"c":"更","p":"gèng","code":"gg","ini":"g","fin":"eng","zero":false},{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false},{"c":"一","p":"yī","code":"yi","ini":"y","fin":"i","zero":false},{"c":"层","p":"céng","code":"cg","ini":"c","fin":"eng","zero":false},{"c":"楼","p":"lóu","code":"lz","ini":"l","fin":"ou","zero":false},{"c":"。","skip":true}]},{"text":"路漫漫其修远兮，吾将上下而求索。","chars":[{"c":"路","p":"lù","code":"lu","ini":"l","fin":"u","zero":false},{"c":"漫","p":"màn","code":"mj","ini":"m","fin":"an","zero":false},{"c":"漫","p":"màn","code":"mj","ini":"m","fin":"an","zero":false},{"c":"其","p":"qí","code":"qi","ini":"q","fin":"i","zero":false},{"c":"修","p":"xiū","code":"xq","ini":"x","fin":"iu","zero":false},{"c":"远","p":"yuǎn","code":"yr","ini":"y","fin":"uan","zero":false},{"c":"兮","p":"xī","code":"xi","ini":"x","fin":"i","zero":false},{"c":"，","skip":true},{"c":"吾","p":"wú","code":"wu","ini":"w","fin":"u","zero":false},{"c":"将","p":"jiāng","code":"jl","ini":"j","fin":"iang","zero":false},{"c":"上","p":"shàng","code":"uh","ini":"sh","fin":"ang","zero":false},{"c":"下","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false},{"c":"而","p":"ér","code":"er","ini":"","fin":"er","zero":true},{"c":"求","p":"qiú","code":"qq","ini":"q","fin":"iu","zero":false},{"c":"索","p":"suǒ","code":"so","ini":"s","fin":"uo","zero":false},{"c":"。","skip":true}]},{"text":"博观而约取，厚积而薄发。","chars":[{"c":"博","p":"bó","code":"bo","ini":"b","fin":"o","zero":false},{"c":"观","p":"guān","code":"gr","ini":"g","fin":"uan","zero":false},{"c":"而","p":"ér","code":"er","ini":"","fin":"er","zero":true},{"c":"约","p":"yuē","code":"yt","ini":"y","fin":"ue","zero":false},{"c":"取","p":"qǔ","code":"qu","ini":"q","fin":"u","zero":false},{"c":"，","skip":true},{"c":"厚","p":"hòu","code":"hz","ini":"h","fin":"ou","zero":false},{"c":"积","p":"bó","code":"ji","ini":"j","fin":"i","zero":false},{"c":"而","p":"ér","code":"er","ini":"","fin":"er","zero":true},{"c":"薄","p":"báo","code":"bc","ini":"b","fin":"ao","zero":false},{"c":"发","p":"fā","code":"fa","ini":"f","fin":"a","zero":false},{"c":"。","skip":true}]},{"text":"不积跬步，无以至千里；不积小流，无以成江海。","chars":[{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"积","p":"jī","code":"ji","ini":"j","fin":"i","zero":false},{"c":"跬","p":"kuǐ","code":"kv","ini":"k","fin":"ui","zero":false},{"c":"步","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"，","skip":true},{"c":"无","p":"wú","code":"wu","ini":"w","fin":"u","zero":false},{"c":"以","p":"yǐ","code":"yi","ini":"y","fin":"i","zero":false},{"c":"至","p":"zhì","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"千","p":"qiān","code":"qm","ini":"q","fin":"ian","zero":false},{"c":"里","p":"lǐ","code":"li","ini":"l","fin":"i","zero":false},{"c":"；","skip":true},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"积","p":"jī","code":"ji","ini":"j","fin":"i","zero":false},{"c":"小","p":"xiǎo","code":"xn","ini":"x","fin":"iao","zero":false},{"c":"流","p":"liú","code":"lq","ini":"l","fin":"iu","zero":false},{"c":"，","skip":true},{"c":"无","p":"wú","code":"wu","ini":"w","fin":"u","zero":false},{"c":"以","p":"yǐ","code":"yi","ini":"y","fin":"i","zero":false},{"c":"成","p":"chéng","code":"ig","ini":"ch","fin":"eng","zero":false},{"c":"江","p":"jiāng","code":"jl","ini":"j","fin":"iang","zero":false},{"c":"海","p":"hǎi","code":"hd","ini":"h","fin":"ai","zero":false},{"c":"。","skip":true}]},{"text":"知者不惑，仁者不忧，勇者不惧。","chars":[{"c":"知","p":"zhī","code":"vi","ini":"zh","fin":"i","zero":false},{"c":"者","p":"zhě","code":"ve","ini":"zh","fin":"e","zero":false},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"惑","p":"huò","code":"ho","ini":"h","fin":"uo","zero":false},{"c":"，","skip":true},{"c":"仁","p":"rén","code":"rf","ini":"r","fin":"en","zero":false},{"c":"者","p":"zhě","code":"ve","ini":"zh","fin":"e","zero":false},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"忧","p":"yōu","code":"yz","ini":"y","fin":"ou","zero":false},{"c":"，","skip":true},{"c":"勇","p":"yǒng","code":"ys","ini":"y","fin":"ong","zero":false},{"c":"者","p":"zhě","code":"ve","ini":"zh","fin":"e","zero":false},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"惧","p":"jù","code":"ju","ini":"j","fin":"u","zero":false},{"c":"。","skip":true}]},{"text":"落霞与孤鹜齐飞，秋水共长天一色。","chars":[{"c":"落","p":"luò","code":"lo","ini":"l","fin":"uo","zero":false},{"c":"霞","p":"xiá","code":"xx","ini":"x","fin":"ia","zero":false},{"c":"与","p":"yǔ","code":"yu","ini":"y","fin":"u","zero":false},{"c":"孤","p":"gū","code":"gu","ini":"g","fin":"u","zero":false},{"c":"鹜","p":"wù","code":"wu","ini":"w","fin":"u","zero":false},{"c":"齐","p":"qí","code":"qi","ini":"q","fin":"i","zero":false},{"c":"飞","p":"fēi","code":"fw","ini":"f","fin":"ei","zero":false},{"c":"，","skip":true},{"c":"秋","p":"qiū","code":"qq","ini":"q","fin":"iu","zero":false},{"c":"水","p":"shuǐ","code":"uv","ini":"sh","fin":"ui","zero":false},{"c":"共","p":"gòng","code":"gs","ini":"g","fin":"ong","zero":false},{"c":"长","p":"zhǎng","code":"vh","ini":"zh","fin":"ang","zero":false},{"c":"天","p":"tiān","code":"tm","ini":"t","fin":"ian","zero":false},{"c":"一","p":"yī","code":"yi","ini":"y","fin":"i","zero":false},{"c":"色","p":"sè","code":"se","ini":"s","fin":"e","zero":false},{"c":"。","skip":true}]},{"text":"清风徐来，水波不兴。","chars":[{"c":"清","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"风","p":"fēng","code":"fg","ini":"f","fin":"eng","zero":false},{"c":"徐","p":"xú","code":"xu","ini":"x","fin":"u","zero":false},{"c":"来","p":"lái","code":"ld","ini":"l","fin":"ai","zero":false},{"c":"，","skip":true},{"c":"水","p":"shuǐ","code":"uv","ini":"sh","fin":"ui","zero":false},{"c":"波","p":"bō","code":"bo","ini":"b","fin":"o","zero":false},{"c":"不","p":"bù","code":"bu","ini":"b","fin":"u","zero":false},{"c":"兴","p":"xīng","code":"xk","ini":"x","fin":"ing","zero":false},{"c":"。","skip":true}]},{"text":"采菊东篱下，悠然见南山。","chars":[{"c":"采","p":"cǎi","code":"cd","ini":"c","fin":"ai","zero":false},{"c":"菊","p":"jú","code":"ju","ini":"j","fin":"u","zero":false},{"c":"东","p":"dōng","code":"ds","ini":"d","fin":"ong","zero":false},{"c":"篱","p":"lí","code":"li","ini":"l","fin":"i","zero":false},{"c":"下","p":"xià","code":"xx","ini":"x","fin":"ia","zero":false},{"c":"，","skip":true},{"c":"悠","p":"yōu","code":"yz","ini":"y","fin":"ou","zero":false},{"c":"然","p":"rán","code":"rj","ini":"r","fin":"an","zero":false},{"c":"见","p":"jiàn","code":"jm","ini":"j","fin":"ian","zero":false},{"c":"南","p":"nán","code":"nj","ini":"n","fin":"an","zero":false},{"c":"山","p":"shān","code":"uj","ini":"sh","fin":"an","zero":false},{"c":"。","skip":true}]},{"text":"竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。","chars":[{"c":"竹","p":"zhú","code":"vu","ini":"zh","fin":"u","zero":false},{"c":"杖","p":"zhàng","code":"vh","ini":"zh","fin":"ang","zero":false},{"c":"芒","p":"máng","code":"mh","ini":"m","fin":"ang","zero":false},{"c":"鞋","p":"xié","code":"xp","ini":"x","fin":"ie","zero":false},{"c":"轻","p":"qīng","code":"qk","ini":"q","fin":"ing","zero":false},{"c":"胜","p":"shèng","code":"ug","ini":"sh","fin":"eng","zero":false},{"c":"马","p":"mǎ","code":"ma","ini":"m","fin":"a","zero":false},{"c":"，","skip":true},{"c":"谁","p":"shuí","code":"uv","ini":"sh","fin":"ui","zero":false},{"c":"怕","p":"pà","code":"pa","ini":"p","fin":"a","zero":false},{"c":"？","skip":true},{"c":"一","p":"yī","code":"yi","ini":"y","fin":"i","zero":false},{"c":"蓑","p":"suō","code":"so","ini":"s","fin":"uo","zero":false},{"c":"烟","p":"yān","code":"yj","ini":"y","fin":"an","zero":false},{"c":"雨","p":"yǔ","code":"yu","ini":"y","fin":"u","zero":false},{"c":"任","p":"rèn","code":"rf","ini":"r","fin":"en","zero":false},{"c":"平","p":"píng","code":"pk","ini":"p","fin":"ing","zero":false},{"c":"生","p":"shēng","code":"ug","ini":"sh","fin":"eng","zero":false},{"c":"。","skip":true}]}]};
+
+/* ---------------------------------------------------------------------------
+   小鹤双拼 · 键位资料
+   --------------------------------------------------------------------------- */
+const MODE_ORDER = ['drill', 'char', 'word', 'sentence'];
+const MODE_META = {
+  drill:    { idx: '壹', name: '声韵入门', desc: '先认键，再认音。',       context: '声韵入门 · 单音节', unit: '题' },
+  char:     { idx: '贰', name: '单字',     desc: '一字两键，落指成声。',   context: '常用字 · 单字',     unit: '字' },
+  word:     { idx: '叁', name: '词组',     desc: '两字四键，气口相连。',   context: '常用词 · 双字',     unit: '组' },
+  sentence: { idx: '肆', name: '长句',     desc: '在句子里，把节奏找回来。', context: '古诗文 · 长句',     unit: '句' },
+};
+const CHALLENGE_META = { idx: '伍', name: '六十秒', desc: '不看提示，看看手有多快。', context: '极速 · 单字', unit: '字' };
+
+const KEY_ROWS = [
+  ['q','w','e','r','t','y','u','i','o','p'],
+  ['a','s','d','f','g','h','j','k','l'],
+  ['z','x','c','v','b','n','m'],
+];
+const KEY_DATA = {
+  q:{ finals:['iu'] },          w:{ finals:['ei'] },      e:{ finals:['e'] },
+  r:{ finals:['uan'] },         t:{ finals:['üe'] },      y:{ finals:['un'] },
+  u:{ finals:['u'],  special:'sh' }, i:{ finals:['i'], special:'ch' },
+  o:{ finals:['o','uo'] },      p:{ finals:['ie'] },
+  a:{ finals:['a'] },           s:{ finals:['ong','iong'] },
+  d:{ finals:['ai'] },          f:{ finals:['en'] },      g:{ finals:['eng'] },
+  h:{ finals:['ang'] },         j:{ finals:['an'] },      k:{ finals:['ing','uai'] },
+  l:{ finals:['iang','uang'] },
+  z:{ finals:['ou'] },          x:{ finals:['ia','ua'] }, c:{ finals:['ao'] },
+  v:{ finals:['ui','ü'], special:'zh' },
+  b:{ finals:['in'] },          n:{ finals:['iao'] },     m:{ finals:['ian'] },
+};
+
+/* ---------------------------------------------------------------------------
+   DOM
+   --------------------------------------------------------------------------- */
+const $ = (id) => document.getElementById(id);
+const els = {
+  stage: $('stage'), keyboard: $('keyboard'), modeNav: $('modeNav'),
+  statSpeed: $('statSpeed'), statAccuracy: $('statAccuracy'), statStreak: $('statStreak'),
+  statTime: $('statTime'), timeLabel: $('timeLabel'),
+  modeIndex: $('modeIndex'), modeName: $('modeName'), modeDesc: $('modeDesc'),
+  progressLabel: $('progressLabel'), progressValue: $('progressValue'), progressFill: $('progressFill'),
+  contextWrap: $('contextWrap'), contextLabel: $('contextLabel'), contextLine: $('contextLine'),
+  pinyin: $('pinyin'), hanzi: $('hanzi'),
+  slot0: $('slot0'), slot1: $('slot1'), slotLabel0: $('slotLabel0'),
+  slotVal0: $('slotVal0'), slotVal1: $('slotVal1'), slotKey0: $('slotKey0'), slotKey1: $('slotKey1'),
+  hintLine: $('hintLine'), hintText: $('hintText'), miniRule: $('miniRule'), decodeTip: $('decodeTip'),
+  kbState: $('kbState'), themeBtn: $('themeBtn'), themeColor: $('themeColor'),
+  soundBtn: $('soundBtn'), hintBtn: $('hintBtn'),
+  skipBtn: $('skipBtn'), challengeBtn: $('challengeBtn'), restartBtn: $('restartBtn'),
+  toast: $('toast'), result: $('result'), resultTitle: $('resultTitle'), resultSub: $('resultSub'),
+  rCpm: $('rCpm'), rAcc: $('rAcc'), rTime: $('rTime'), rStreak: $('rStreak'), resultNote: $('resultNote'),
+  againBtn: $('againBtn'), resultClose: $('resultClose'), resultClose2: $('resultClose2'),
+  dailyNum: $('dailyNum'), dailyFill: $('dailyFill'), dailyHint: $('dailyHint'),
+};
+
+/* ---------------------------------------------------------------------------
+   Persistence
+   --------------------------------------------------------------------------- */
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) { return fallback; }
+}
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
+function loadSettings() {
+  const saved = readJSON('heming.settings.v1', {});
+  return { sound: saved.sound !== false, hints: saved.hints !== false };
+}
+function saveSettings() { writeJSON('heming.settings.v1', state.settings); }
+function saveTheme() {
+  try { localStorage.setItem('heming.theme.v1', state.theme); } catch (_) {}
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const light = state.theme === 'light';
+  els.themeBtn.setAttribute('aria-pressed', String(light));
+  els.themeBtn.title = light ? '切换到深色主题' : '切换到浅色主题';
+  els.themeBtn.setAttribute('aria-label', light ? '切换到深色主题' : '切换到浅色主题');
+  if (els.themeColor) els.themeColor.setAttribute('content', light ? '#f1e8da' : '#0b100e');
+}
+function loadMode() {
+  const m = readJSON('heming.mode.v1', 'drill');
+  return MODE_ORDER.includes(m) ? m : 'drill';
+}
+function saveMode() { writeJSON('heming.mode.v1', state.mode); }
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function loadDaily() {
+  const saved = readJSON('heming.daily.v1', {});
+  const today = todayKey();
+  return { date: today, count: saved.date === today && Number.isFinite(saved.count) ? saved.count : 0 };
+}
+function saveDaily() { writeJSON('heming.daily.v1', state.daily); }
+
+/* ---------------------------------------------------------------------------
+   Helpers
+   --------------------------------------------------------------------------- */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function formatTime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function formatShortTime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+function freshStats() {
+  return { correctKeys: 0, totalKeys: 0, chars: 0, errors: 0, streak: 0, maxStreak: 0 };
+}
+function keyLabelFor(cue, i) {
+  if (i === 0 && cue.zero) return '零声';
+  return i === 0 ? '声母' : '韵母';
+}
+function keyValueFor(cue, i) {
+  if (i === 0) return cue.zero ? cue.fin[0] : cue.ini;
+  return cue.fin;
+}
+
+/* ---------------------------------------------------------------------------
+   State
+   --------------------------------------------------------------------------- */
+const state = {
+  mode: loadMode(),
+  theme: document.documentElement.getAttribute('data-theme') || 'dark',
+  challenge: false,
+  cues: [],
+  groups: new Map(),
+  items: [],
+  totalTypeable: 0,
+  cursor: 0,
+  typedKeys: [],
+  wrongKey: null,
+  startedAt: null,
+  elapsed: 0,
+  remaining: 60,
+  clock: null,
+  finished: false,
+  resultOpen: false,
+  lastIdx: -1,
+  stats: freshStats(),
+  settings: loadSettings(),
+  daily: loadDaily(),
+};
+let audioCtx = null;
+let toastTimer = null;
+let errorTimer = null;
+let wrongTimer = null;
+
+/* ---------------------------------------------------------------------------
+   Build keyboard
+   --------------------------------------------------------------------------- */
+const keyEls = {};
+function buildKeyboard() {
+  KEY_ROWS.forEach((row, rowIndex) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'keyboard-row keyboard-row--' + (rowIndex + 1);
+    row.forEach((k, keyIndex) => {
+      const meta = KEY_DATA[k];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'key' + (k === 'f' || k === 'j' ? ' has-bump' : '');
+      btn.dataset.key = k;
+      btn.tabIndex = -1;
+      btn.style.setProperty('--i', String(rowIndex * 11 + keyIndex));
+      const aria = [
+        k.toUpperCase() + ' 键',
+        meta.special ? '声母 ' + meta.special : '',
+        '韵母 ' + meta.finals.join('、'),
+      ].filter(Boolean).join('，');
+      btn.setAttribute('aria-label', aria);
+      btn.innerHTML =
+        '<span class="key-letter">' + k.toUpperCase() + '</span>' +
+        (meta.special ? '<span class="key-special">' + meta.special + '</span>' : '') +
+        '<span class="key-final"><b>' + meta.finals[0] + '</b>' +
+          (meta.finals[1] ? '<i>/' + meta.finals[1] + '</i>' : '') +
+        '</span>';
+      btn.addEventListener('click', () => handleKey(k));
+      rowEl.appendChild(btn);
+      keyEls[k] = btn;
+    });
+    els.keyboard.appendChild(rowEl);
+  });
+}
+
+/* ---------------------------------------------------------------------------
+   Run construction
+   --------------------------------------------------------------------------- */
+function groupCues(cues) {
+  const groups = new Map();
+  cues.forEach((cue) => {
+    if (!groups.has(cue.itemIndex)) groups.set(cue.itemIndex, []);
+    groups.get(cue.itemIndex).push(cue);
+  });
+  return groups;
+}
+function buildNormal(mode) {
+  const items = shuffle(DATA[mode] || []);
+  const cues = [];
+  let idx = 0;
+  items.forEach((item, itemIndex) => {
+    item.chars.forEach((cue, pos) => {
+      cues.push(Object.assign({}, cue, {
+        idx: idx++, itemIndex, pos, itemLen: item.chars.length, done: false,
+      }));
+    });
+  });
+  return { items, cues };
+}
+function buildChallenge() {
+  const pool = [];
+  DATA.char.forEach((item) => item.chars.forEach((c) => { if (!c.skip) pool.push(c); }));
+  DATA.word.forEach((item) => item.chars.forEach((c) => { if (!c.skip) pool.push(c); }));
+  const cues = [];
+  let bag = [];
+  for (let i = 0; i < 400; i++) {
+    if (!bag.length) bag = shuffle(pool);
+    const c = bag.pop();
+    cues.push(Object.assign({}, c, {
+      idx: i, itemIndex: i, pos: 0, itemLen: 1, done: false,
+    }));
+  }
+  return { items: [], cues };
+}
+
+/* ---------------------------------------------------------------------------
+   Rendering
+   --------------------------------------------------------------------------- */
+function updateChrome() {
+  const meta = state.challenge ? CHALLENGE_META : MODE_META[state.mode];
+  els.modeIndex.textContent = meta.idx;
+  els.modeName.textContent = meta.name;
+  els.modeDesc.textContent = meta.desc;
+  els.contextLabel.textContent = meta.context;
+  els.stage.classList.toggle('is-challenge', state.challenge);
+  els.timeLabel.textContent = state.challenge ? '剩余' : '用时';
+  els.challengeBtn.innerHTML = state.challenge
+    ? '<span>退出挑战</span><b>×</b>'
+    : '<span>六十秒</span><b>60″</b>';
+  els.skipBtn.querySelector('span').textContent = state.challenge ? '换一批' : '换一组';
+  document.querySelectorAll('.mode').forEach((btn) => {
+    const active = !state.challenge && btn.dataset.mode === state.mode;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'true');
+    else btn.removeAttribute('aria-current');
+  });
+}
+function animateFocus() {
+  [els.hanzi, els.pinyin].forEach((el) => {
+    el.classList.remove('char-in');
+    void el.offsetWidth;
+    el.classList.add('char-in');
+  });
+}
+function renderContext(cue) {
+  const group = state.groups.get(cue.itemIndex) || [];
+  const empty = group.length <= 1;
+  els.contextWrap.classList.toggle('is-empty', empty);
+  if (empty) {
+    els.contextLine.innerHTML = '';
+    els.contextLine.classList.remove('is-long');
+    return;
+  }
+  els.contextLine.classList.toggle('is-long', group.length > 14);
+  els.contextLine.innerHTML = group.map((c) => {
+    if (c.skip) return '<span class="ctx-punct">' + esc(c.c) + '</span>';
+    const done = c.done || c.idx < state.cursor;
+    const current = c.idx === state.cursor;
+    return '<span class="ctx-char' + (done ? ' is-done' : '') + (current ? ' is-current' : '') + '">' + esc(c.c) + '</span>';
+  }).join('');
+}
+function updateSlots(cue) {
+  const typed = state.typedKeys;
+  const slots = [els.slot0, els.slot1];
+  const keys = [els.slotKey0, els.slotKey1];
+  const vals = [els.slotVal0, els.slotVal1];
+  els.slotLabel0.textContent = cue.zero ? '零声' : '声母';
+  for (let i = 0; i < 2; i++) {
+    vals[i].textContent = keyValueFor(cue, i);
+    const filled = i < typed.length;
+    const current = !state.finished && i === typed.length;
+    slots[i].classList.toggle('is-filled', filled);
+    slots[i].classList.toggle('is-current', current);
+    if (filled) keys[i].textContent = typed[i].toUpperCase();
+    else keys[i].textContent = state.settings.hints ? cue.code[i].toUpperCase() : '·';
+  }
+}
+function updateHint(cue) {
+  const typed = state.typedKeys;
+  const i = typed.length === 0 ? 0 : 1;
+  const label = keyLabelFor(cue, i);
+  const val = keyValueFor(cue, i);
+  const expected = cue.code[i].toUpperCase();
+  els.hintLine.classList.toggle('is-error', !!state.wrongKey);
+  if (state.finished) {
+    els.hintText.textContent = '这一组已终了。';
+  } else if (state.wrongKey) {
+    els.hintText.innerHTML = '差一点 · ' + label + '「<b class="hint-final">' + esc(val) + '</b>」在 <kbd>' + expected + '</kbd> 键';
+  } else if (state.settings.hints) {
+    els.hintText.innerHTML = '按 <kbd>' + expected + '</kbd> 键 · ' + label + ' <b class="hint-final">' + esc(val) + '</b> 在 ' + expected;
+  } else {
+    els.hintText.textContent = '第 ' + (typed.length + 1) + ' 键 · ' + label;
+  }
+  const formula = cue.zero
+    ? '零声 · ' + cue.fin + ' = ' + cue.code.toUpperCase()
+    : cue.ini + ' + ' + cue.fin + ' = ' + cue.code[0].toUpperCase() + ' ' + cue.code[1].toUpperCase();
+  els.miniRule.textContent = formula;
+  els.miniRule.classList.toggle('is-hidden', !state.settings.hints);
+  if (state.finished) {
+    els.decodeTip.textContent = '已终了';
+  } else if (state.challenge) {
+    els.decodeTip.textContent = '极速 · 准确优先';
+  } else {
+    els.decodeTip.textContent = i === 0 ? '先声母，后韵母' : '第二键 · 韵母';
+  }
+}
+function updateKeyboard(cue) {
+  const typed = state.typedKeys;
+  const target = !state.finished && typed.length < 2 ? cue.code[typed.length] : null;
+  Object.keys(keyEls).forEach((k) => {
+    const el = keyEls[k];
+    const isTarget = !!target && k === target;
+    el.classList.toggle('is-target', isTarget);
+    el.classList.toggle('is-done', !state.finished && !isTarget && typed.includes(k));
+    el.classList.toggle('is-wrong', k === state.wrongKey);
+  });
+  if (state.finished) els.kbState.textContent = '一组终了';
+  else if (state.challenge) els.kbState.textContent = '剩余 ' + Math.ceil(state.remaining) + '″';
+  else if (typed.length === 0) els.kbState.textContent = '等待落键';
+  else els.kbState.textContent = '第二键 · 韵母';
+}
+function updateProgress() {
+  if (state.challenge) {
+    const pct = state.startedAt ? Math.min(100, (state.elapsed / 60) * 100) : 0;
+    els.progressFill.style.width = pct + '%';
+    els.progressValue.textContent = Math.round(pct) + '%';
+    if (state.finished) {
+      els.progressLabel.textContent = '已落 ' + state.stats.chars + ' 字 · 时间到';
+    } else {
+      els.progressLabel.textContent = '已落 ' + state.stats.chars + ' 字 · 剩余 ' + Math.ceil(state.remaining) + '″';
+    }
+    return;
+  }
+  const pct = state.totalTypeable ? (state.stats.chars / state.totalTypeable) * 100 : 0;
+  els.progressFill.style.width = Math.min(100, pct) + '%';
+  els.progressValue.textContent = Math.round(Math.min(100, pct)) + '%';
+  const cue = state.cues[state.cursor];
+  const itemNo = cue ? Math.min(state.items.length, cue.itemIndex + 1) : state.items.length;
+  els.progressLabel.textContent = '第 ' + Math.max(1, itemNo) + ' / ' + state.items.length + ' ' + MODE_META[state.mode].unit;
+}
+function updateHud() {
+  const elapsed = state.startedAt
+    ? (state.finished ? state.elapsed : Math.max(0, (performance.now() - state.startedAt) / 1000))
+    : 0;
+  if (state.challenge && !state.finished) state.remaining = Math.max(0, 60 - elapsed);
+  const cpm = elapsed > .45 ? Math.round(state.stats.chars / elapsed * 60) : 0;
+  const acc = state.stats.totalKeys ? (state.stats.correctKeys / state.stats.totalKeys) * 100 : 100;
+  els.statSpeed.textContent = cpm;
+  els.statAccuracy.textContent = Math.round(acc);
+  els.statStreak.textContent = state.stats.streak;
+  els.statTime.textContent = state.challenge ? formatTime(state.remaining) : formatTime(elapsed);
+}
+function render() {
+  if (!state.cues.length) return;
+  const cue = state.cues[state.cursor];
+  if (!cue) {
+    if (state.finished) {
+      els.hintText.textContent = '这一组已终了。';
+      els.miniRule.classList.add('is-hidden');
+      els.decodeTip.textContent = '已终了';
+      els.kbState.textContent = '一组终了';
+      Object.values(keyEls).forEach((el) => el.classList.remove('is-target', 'is-done', 'is-wrong'));
+    }
+    return;
+  }
+  if (cue.idx !== state.lastIdx) {
+    els.pinyin.textContent = cue.p || '';
+    els.hanzi.textContent = cue.c;
+    animateFocus();
+    state.lastIdx = cue.idx;
+    renderContext(cue);
+  }
+  updateSlots(cue);
+  updateHint(cue);
+  updateKeyboard(cue);
+  updateProgress();
+  updateHud();
+}
+function updateDaily() {
+  const count = state.daily.count;
+  els.dailyNum.textContent = count;
+  els.dailyFill.style.width = Math.min(100, (count / 60) * 100) + '%';
+  if (count <= 0) els.dailyHint.textContent = '静心，落稳每一个键。';
+  else if (count < 30) els.dailyHint.textContent = '已过 ' + count + ' 字，气口正稳。';
+  else if (count < 60) els.dailyHint.textContent = '还差 ' + (60 - count) + ' 字，今日功课将满。';
+  else els.dailyHint.textContent = '今日功课已满，余下的都是利息。';
+}
+function bumpDaily() {
+  state.daily.count += 1;
+  saveDaily();
+  updateDaily();
+}
+
+/* ---------------------------------------------------------------------------
+   Run lifecycle
+   --------------------------------------------------------------------------- */
+function startRun(mode, challenge) {
+  clearInterval(state.clock);
+  state.clock = null;
+  state.mode = MODE_ORDER.includes(mode) ? mode : 'drill';
+  state.challenge = !!challenge;
+  state.finished = false;
+  state.resultOpen = false;
+  state.cursor = 0;
+  state.typedKeys = [];
+  state.wrongKey = null;
+  state.startedAt = null;
+  state.elapsed = 0;
+  state.remaining = 60;
+  state.stats = freshStats();
+  state.lastIdx = -1;
+  const built = state.challenge ? buildChallenge() : buildNormal(state.mode);
+  state.items = built.items;
+  state.cues = built.cues;
+  state.groups = groupCues(state.cues);
+  state.totalTypeable = state.cues.filter((c) => !c.skip).length;
+  hideResult(true);
+  saveMode();
+  updateChrome();
+  if (!ensureCue()) return;
+  render();
+  updateHud();
+}
+function ensureCue() {
+  while (state.cursor < state.cues.length && state.cues[state.cursor].skip) {
+    state.cues[state.cursor].done = true;
+    state.cursor++;
+  }
+  if (state.cursor >= state.cues.length) {
+    finishRun('complete');
+    return false;
+  }
+  return true;
+}
+function startClock() {
+  state.startedAt = performance.now();
+  clearInterval(state.clock);
+  state.clock = setInterval(() => {
+    if (state.finished) return;
+    state.elapsed = (performance.now() - state.startedAt) / 1000;
+    if (state.challenge) {
+      state.remaining = Math.max(0, 60 - state.elapsed);
+      if (state.remaining <= 0) {
+        finishRun('time');
+        return;
+      }
+    }
+    updateHud();
+    updateProgress();
+    updateKeyboard(state.cues[state.cursor]);
+  }, 180);
+  updateHud();
+  updateProgress();
+}
+function finishRun(reason) {
+  if (state.finished) return;
+  state.finished = true;
+  if (state.startedAt) state.elapsed = Math.max(0, (performance.now() - state.startedAt) / 1000);
+  clearInterval(state.clock);
+  state.clock = null;
+  if (state.challenge) state.remaining = Math.max(0, 60 - state.elapsed);
+  updateHud();
+  updateProgress();
+  render();
+  showResult(reason);
+}
+
+/* ---------------------------------------------------------------------------
+   Input
+   --------------------------------------------------------------------------- */
+function handleKey(key) {
+  if (state.finished || state.resultOpen) return;
+  if (!/^[a-z]$/.test(key)) return;
+  if (!state.startedAt) startClock();
+  const cue = state.cues[state.cursor];
+  if (!cue) return;
+  if (cue.skip) { ensureCue(); render(); return; }
+
+  const index = state.typedKeys.length;
+  const expected = cue.code[index];
+  state.stats.totalKeys += 1;
+
+  if (key === expected) {
+    state.stats.correctKeys += 1;
+    state.stats.streak += 1;
+    state.stats.maxStreak = Math.max(state.stats.maxStreak, state.stats.streak);
+    state.typedKeys.push(key);
+    state.wrongKey = null;
+    clearTimeout(wrongTimer);
+    hitKey(key);
+    playTick(index === 1);
+
+    if (state.typedKeys.length === 2) {
+      cue.done = true;
+      state.stats.chars += 1;
+      bumpDaily();
+      state.typedKeys = [];
+      state.cursor += 1;
+      if (!ensureCue()) return;
+      render();
+    } else {
+      render();
+    }
+  } else {
+    state.stats.errors += 1;
+    state.stats.streak = 0;
+    state.wrongKey = key;
+    playError();
+    flashError();
+    render();
+    clearTimeout(wrongTimer);
+    wrongTimer = setTimeout(() => {
+      if (state.wrongKey === key && !state.finished) {
+        state.wrongKey = null;
+        render();
+      }
+    }, 420);
+  }
+}
+function hitKey(key) {
+  const el = keyEls[key];
+  if (!el) return;
+  el.classList.remove('is-hit');
+  void el.offsetWidth;
+  el.classList.add('is-hit');
+  setTimeout(() => el.classList.remove('is-hit'), 210);
+}
+function flashError() {
+  els.stage.classList.add('is-error');
+  clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => els.stage.classList.remove('is-error'), 440);
+}
+
+/* ---------------------------------------------------------------------------
+   Result
+   --------------------------------------------------------------------------- */
+function computeResult() {
+  const elapsed = state.elapsed;
+  const cpm = elapsed > .3 ? Math.round(state.stats.chars / elapsed * 60) : 0;
+  const acc = state.stats.totalKeys ? (state.stats.correctKeys / state.stats.totalKeys) * 100 : 100;
+  return { elapsed, cpm, acc };
+}
+function showResult(reason) {
+  const { cpm, acc } = computeResult();
+  state.resultOpen = true;
+  els.rCpm.textContent = cpm;
+  els.rAcc.textContent = (Math.round(acc * 10) / 10) + '%';
+  els.rTime.textContent = formatShortTime(state.elapsed);
+  els.rStreak.textContent = state.stats.maxStreak;
+  if (state.challenge) {
+    els.resultTitle.textContent = reason === 'time' ? '六十秒，到此。' : '题尽，手未停。';
+    els.resultSub.textContent = '极速挑战 · 六十秒 · 共落 ' + state.stats.chars + ' 字';
+  } else {
+    els.resultTitle.textContent = '一组终了。';
+    els.resultSub.textContent = MODE_META[state.mode].name + ' · ' + state.stats.chars + ' 字 · ' + state.stats.totalKeys + ' 次落键';
+  }
+  let note;
+  if (acc < 84) note = '慢一点。先把每个键落稳，速度会自己跟上来。';
+  else if (state.stats.errors > state.stats.chars * .45) note = '错处不少，回到键位图再看一眼，然后重来。';
+  else if (cpm < 22) note = '键位正在长进。再来一遍，让手指记住它们。';
+  else if (cpm < 42) note = '已经有琴键的意思了。稳住呼吸，还可以再快一点。';
+  else note = '落键如雨，声闻于天。这一组，漂亮。';
+  els.resultNote.textContent = note;
+  els.againBtn.innerHTML = (state.challenge ? '再来六十秒' : '再来一组') + ' <span>→</span>';
+  els.result.hidden = false;
+  requestAnimationFrame(() => els.result.classList.add('open'));
+  playFinish();
+  setTimeout(() => { try { els.againBtn.focus({ preventScroll: true }); } catch (_) {} }, 380);
+}
+function hideResult(instant) {
+  state.resultOpen = false;
+  els.result.classList.remove('open');
+  if (instant) {
+    els.result.hidden = true;
+  } else {
+    setTimeout(() => { if (!state.resultOpen) els.result.hidden = true; }, 350);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sound
+   --------------------------------------------------------------------------- */
+function tone(freq, duration, type, gainValue, delay) {
+  if (!state.settings.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(gainValue || .025, t0 + .012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + .03);
+  } catch (_) {}
+}
+function playTick(second) {
+  tone(second ? 640 : 500, .055, 'triangle', .018, 0);
+  if (second) tone(960, .035, 'sine', .008, .018);
+}
+function playError() {
+  tone(145, .11, 'sawtooth', .014, 0);
+  tone(108, .13, 'triangle', .012, .02);
+}
+function playFinish() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .48, 'sine', .025, i * .09));
+}
+
+/* ---------------------------------------------------------------------------
+   UI binding
+   --------------------------------------------------------------------------- */
+function toast(message) {
+  clearTimeout(toastTimer);
+  els.toast.textContent = message;
+  els.toast.classList.add('is-visible');
+  toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
+}
+function applySettings() {
+  els.soundBtn.setAttribute('aria-pressed', String(state.settings.sound));
+  els.hintBtn.setAttribute('aria-pressed', String(state.settings.hints));
+  if (state.cues.length) render();
+}
+function bindUI() {
+  els.modeNav.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode');
+    if (!btn) return;
+    if (btn.dataset.mode === state.mode && !state.challenge && !state.finished) {
+      toast('已经在「' + MODE_META[state.mode].name + '」');
+      return;
+    }
+    startRun(btn.dataset.mode, false);
+  });
+  els.skipBtn.addEventListener('click', () => {
+    startRun(state.mode, state.challenge);
+    toast(state.challenge ? '已换一批题' : '已换一组题');
+  });
+  els.challengeBtn.addEventListener('click', () => {
+    if (state.challenge) {
+      startRun(state.mode, false);
+      toast('已退出六十秒挑战');
+    } else {
+      startRun(state.mode, true);
+      toast('六十秒挑战 · 落第一键开始计时');
+    }
+  });
+  els.restartBtn.addEventListener('click', () => {
+    startRun(state.mode, state.challenge);
+    toast('从头再来');
+  });
+  els.themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveTheme();
+    toast(state.theme === 'light' ? '已切换浅色主题' : '已切换深色主题');
+  });
+  els.soundBtn.addEventListener('click', () => {
+    state.settings.sound = !state.settings.sound;
+    saveSettings();
+    applySettings();
+    toast(state.settings.sound ? '按键音已开' : '按键音已关');
+  });
+  els.hintBtn.addEventListener('click', () => {
+    state.settings.hints = !state.settings.hints;
+    saveSettings();
+    applySettings();
+    toast(state.settings.hints ? '键位提示已开' : '键位提示已关');
+  });
+  els.againBtn.addEventListener('click', () => {
+    const mode = state.mode;
+    const challenge = state.challenge;
+    hideResult(true);
+    startRun(mode, challenge);
+  });
+  [els.resultClose, els.resultClose2].forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hideResult(false);
+      render();
+      toast('这一组已收好 · 点「重来」可再练');
+    });
+  });
+  els.result.querySelector('.result-backdrop').addEventListener('click', () => {
+    hideResult(false);
+    render();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (state.resultOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        hideResult(false);
+        render();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const mode = state.mode;
+        const challenge = state.challenge;
+        hideResult(true);
+        startRun(mode, challenge);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      startRun(state.mode, state.challenge);
+      toast('已重置本组');
+      return;
+    }
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (state.typedKeys.length > 0 && !state.finished) {
+        state.typedKeys.pop();
+        render();
+      }
+      return;
+    }
+    if (e.key === ' ') { e.preventDefault(); return; }
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    if (k.length === 1 && k >= 'a' && k <= 'z') {
+      e.preventDefault();
+      handleKey(k);
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------------
+   Init
+   --------------------------------------------------------------------------- */
+function init() {
+  applyTheme();
+  buildKeyboard();
+  els.keyboard.classList.add('is-entering');
+  setTimeout(() => els.keyboard.classList.remove('is-entering'), 1450);
+  bindUI();
+  applySettings();
+  updateDaily();
+  startRun(state.mode, false);
+}
+init();
+</script>
+</body>
+</html>
